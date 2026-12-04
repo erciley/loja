@@ -34,9 +34,11 @@ PAINEL DA LOJA (produtos, estoque e banners)
 1. No SQL Editor do Supabase, execute também supabase/admin-panel.sql. Isso cria as tabelas do catálogo e o espaço seguro para imagens.
 2. No .env, confira STORE_ADMIN_EMAIL=ercileyjr@gmail.com. O servidor libera o painel somente para esse endereço.
 3. Feche e abra novamente INICIAR-LOJA.bat para carregar a configuração.
-4. Acesse http://localhost:8787/admin.html e entre usando a conta de cliente desse mesmo e-mail.
-5. No painel, use “Novo produto” para cadastrar preço, quantidade, peso, medidas e imagem. Altere quantidade diretamente na lista. Use a seção “Banners” para adicionar, esconder ou remover banners.
-6. Os produtos de exemplo começam sem uma quantidade cadastrada; preencha o estoque real antes de vender. Quando uma quantidade é definida, a loja impede adicionar mais que o disponível e valida de novo ao calcular o frete e iniciar o pagamento. Depois de um pedido pago, ajuste a quantidade no painel conforme os itens enviados.
+4. Acesse http://localhost:8787/admin.html e entre usando a conta de cliente desse mesmo e-mail. Se ainda não criou essa conta, crie-a primeiro na loja com esse e-mail e confirme o cadastro.
+5. No painel, crie coleções e atribua produtos a elas. Ao adicionar ou alterar um banner, escolha a coleção que ele deve abrir. O clique no banner leva ao catálogo já filtrado para aquela coleção.
+6. Use “Novo produto” para cadastrar preço, quantidade, peso, medidas, descrição e imagem. Escolha se é produto lacrado, carta avulsa ou acessório; para carta avulsa, informe a condição declarada. Altere quantidade diretamente na lista.
+7. Na página inicial aparecem vitrines separadas para novidades, cartas avulsas, proteção e itens lacrados. Clique na imagem ou no nome de um item para abrir a página individual do produto.
+8. Os produtos de exemplo começam sem uma quantidade cadastrada; preencha o estoque real antes de vender. Quando uma quantidade é definida, a loja impede adicionar mais que o disponível e valida de novo ao calcular o frete e iniciar o pagamento. Depois de um pedido pago, ajuste a quantidade no painel conforme os itens enviados.
 
 MELHOR ENVIO (cotação)
 1. Crie um aplicativo na área de desenvolvedor do Melhor Envio.

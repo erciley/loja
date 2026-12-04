@@ -109,12 +109,14 @@ function collectionRow(collection) {
   return `<article class="collection-row ${collection.active ? "" : "is-hidden"}"><div><strong>${esc(collection.name)}</strong><small>/${esc(collection.slug)} · ${collection.productCount || 0} produto(s) · ${collection.bannerCount || 0} banner(s)${collection.active ? "" : " · oculta"}</small></div><div class="row-actions"><button type="button" class="row-action" data-edit-collection="${esc(collection.id)}">Editar</button><button type="button" class="row-action danger" data-delete-collection="${esc(collection.id)}">Excluir</button></div></article>`;
 }
 function fillCollectionSelects() {
-  const options = `<option value="">Sem coleção</option>${collections.filter(item => item.active).map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("")}`;
-  for (const select of [productForm.elements.namedItem("collectionId"), $("#bannerForm").elements.namedItem("collectionId")]) {
-    const current = select.value;
-    select.innerHTML = options;
-    if ([...select.options].some(option => option.value === current)) select.value = current;
-  }
+  const productSelect = productForm.elements.namedItem("collectionId");
+  const productValue = productSelect.value;
+  productSelect.innerHTML = `<option value="">Sem coleção</option>${collections.map(item => `<option value="${esc(item.id)}">${esc(item.name)}${item.active ? "" : " (oculta)"}</option>`).join("")}`;
+  if ([...productSelect.options].some(option => option.value === productValue)) productSelect.value = productValue;
+  const bannerSelect = bannerForm.elements.namedItem("collectionId");
+  const bannerValue = bannerSelect.value;
+  bannerSelect.innerHTML = `<option value="">Sem coleção (usar link acima)</option>${collections.filter(item => item.active).map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("")}`;
+  if ([...bannerSelect.options].some(option => option.value === bannerValue)) bannerSelect.value = bannerValue;
 }
 async function loadCollections() {
   const holder = $("#collectionList");
@@ -351,7 +353,7 @@ bannerForm.addEventListener("submit", async event => {
     flash("Banner salvo na página inicial.");
     await loadBanners();
   } catch (error) { flash(error.message, true); }
-  finally { setBusy(button, false); }
+  finally { setBusy(button, false); if (!editingBannerId) button.innerHTML = "Adicionar banner <span>→</span>"; }
 });
 $("#bannerList").addEventListener("click", async event => {
   const edit = event.target.closest("[data-edit-banner]");

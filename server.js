@@ -89,7 +89,7 @@ function formatCollection(row) {
 async function getStoreProducts() {
   const { data, error } = await getAdmin().from("store_products").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   if (error) {
-    if (missingPanelTable(error)) return products.map(product => ({ ...product, stock: null, imageUrl: "", collectionId: "", active: true }));
+    if (missingPanelTable(error)) return products.map(product => ({ ...product, description: "", catalogSection: ["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos", condition: "", isNew: product.tagType === "new", stock: null, imageUrl: "", collectionId: "", active: true }));
     throw new Error(`Não consegui carregar os produtos: ${error.message}`);
   }
   return (data || []).map(formatProduct);
@@ -628,6 +628,7 @@ app.post("/api/webhooks/infinitepay", async (req, res) => {
   }
 });
 
-const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"]]);
+app.get("/produto/:id", (req, res, next) => /^[a-z0-9][a-z0-9-]{1,79}$/i.test(req.params.id) ? res.sendFile(path.join(here, "index.html")) : next());
+const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"]]);
 for (const [route, file] of publicFiles) app.get(route, (_req, res) => res.sendFile(path.join(here, file)));
 app.listen(port, () => console.log(`Loja disponível em http://localhost:${port}`));

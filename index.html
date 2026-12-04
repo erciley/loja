@@ -46,23 +46,10 @@
 
     <main>
       <section class="promo-carousel" aria-label="Destaques da loja">
-        <div class="promo-track" id="promoTrack" aria-live="polite">
-          <article class="promo-slide slide-violet is-active">
-            <div class="promo-copy"><span class="promo-kicker">NOVA COLEÇÃO · SÉRIE 01</span><h1>Uma nova aventura<br /><em>começa no próximo pacote.</em></h1><p>Boosters, caixas e kits especiais para descobrir.</p><a href="#catalogo" class="promo-cta">DISPONÍVEL NA AKARI CARDS</a><span class="promo-caption">Booster Box · Blister · Combo</span></div>
-            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>AKARI CARDS</small><b>✦</b><strong>AURORA<br />SECRETA</strong><i>SÉRIE 01</i></div><div class="promo-box box-wide"><small>EDIÇÃO ESPECIAL</small><b>◈</b><strong>PRISMA</strong></div><div class="promo-pack pack-left"><b>✧</b><span>BOOSTER</span></div><div class="promo-pack pack-right"><b>✹</b><span>BOOSTER</span></div></div>
-          </article>
-          <article class="promo-slide slide-coral">
-            <div class="promo-copy"><span class="promo-kicker">FEITO PARA COLECIONAR</span><h1>Descobertas que<br /><em>merecem um lugar especial.</em></h1><p>Encontre seu próximo favorito e cuide bem dele.</p><a href="#protecao" class="promo-cta">PROTEJA SUA COLEÇÃO</a><span class="promo-caption">Sleeves · Pastas · Deck boxes</span></div>
-            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>AKARI CARDS</small><b>◇</b><strong>JARDIM<br />SECRETO</strong><i>EDIÇÃO 02</i></div><div class="promo-box box-wide"><small>GUARDE COM CARINHO</small><b>▤</b><strong>PASTA 9 BOLSOS</strong></div><div class="promo-pack pack-left"><b>♡</b><span>PROTEÇÃO</span></div><div class="promo-pack pack-right"><b>✧</b><span>PROTEÇÃO</span></div></div>
-          </article>
-          <article class="promo-slide slide-gold">
-            <div class="promo-copy"><span class="promo-kicker">ESCOLHA DO MOMENTO</span><h1>Seu próximo grande<br /><em>achado está por aqui.</em></h1><p>Combos para abrir, trocar e compartilhar.</p><a href="#catalogo" class="promo-cta">VER OS DESTAQUES</a><span class="promo-caption">Combos · Kits · Novidades</span></div>
-            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>AKARI CARDS</small><b>✹</b><strong>ESTRELA<br />CADENTE</strong><i>COMBO 03</i></div><div class="promo-box box-wide"><small>ABRA UMA NOVA HISTÓRIA</small><b>✦</b><strong>KIT DESCOBERTA</strong></div><div class="promo-pack pack-left"><b>✦</b><span>COMBO</span></div><div class="promo-pack pack-right"><b>◈</b><span>COMBO</span></div></div>
-          </article>
-        </div>
-        <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior">‹</button>
-        <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner">›</button>
-        <div class="carousel-controls"><div class="slide-dots" id="slideDots" aria-label="Escolher banner"><button class="is-active" type="button" aria-label="Banner 1"></button><button type="button" aria-label="Banner 2"></button><button type="button" aria-label="Banner 3"></button></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
+        <div class="promo-track" id="promoTrack" aria-live="polite"></div>
+        <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior" hidden>‹</button>
+        <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner" hidden>›</button>
+        <div class="carousel-controls" hidden><div class="slide-dots" id="slideDots" aria-label="Escolher banner"></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
       </section>
 
       <section class="product-detail-page" id="productDetailPage" hidden aria-labelledby="detailName">
@@ -113,18 +100,29 @@
           <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo da Akari Cards<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
           <span class="result-count" id="resultCount"></span>
         </div>
-        <div class="catalog-toolbar">
-          <div class="filter-list" role="group" aria-label="Filtrar produtos">
-            <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Tudo</button>
-            <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Produtos lacrados</button>
-            <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
-            <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar" aria-label="Filtros do catálogo">
+            <div class="sidebar-title"><h3>Filtros</h3><span id="sidebarProductCount"></span></div>
+            <label class="sidebar-group-title">Catálogo</label>
+            <div class="filter-list" role="group" aria-label="Filtrar produtos">
+              <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+              <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Produtos lacrados</button>
+              <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
+              <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
+            </div>
+            <label class="sidebar-field">Buscar<input id="catalogSearchInput" type="search" placeholder="Nome do produto" autocomplete="off" /></label>
+            <label class="sidebar-field">Coleção<select id="collectionFilterSelect"><option value="">Todas as coleções</option></select></label>
+            <fieldset class="price-filter"><legend>Preço (R$)</legend><div><input id="priceMin" type="number" min="0" step="0.01" placeholder="De" aria-label="Preço mínimo" /><span>até</span><input id="priceMax" type="number" min="0" step="0.01" placeholder="Até" aria-label="Preço máximo" /></div></fieldset>
+            <label class="available-filter"><input id="availableOnly" type="checkbox" /> Somente disponíveis</label>
+            <button class="apply-filters" id="applyCatalogFilters" type="button">Aplicar filtros</button>
+          </aside>
+          <div class="catalog-results">
+            <div class="catalog-toolbar"><span class="catalog-results-label" id="catalogResultsLabel"></span><button class="sort-button" id="sortButton" type="button" aria-label="Alternar ordenação">Em destaque <span aria-hidden="true">⌄</span></button></div>
+            <div class="collection-filter-list" id="collectionFilters" hidden role="group" aria-label="Filtrar por coleção"></div>
+            <div class="product-grid" id="productGrid" aria-live="polite"></div>
+            <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente mudar os filtros ou escolher outra coleção.</p><button class="text-link" id="clearFilters" type="button">Limpar filtros →</button></div>
           </div>
-          <button class="sort-button" id="sortButton" type="button" aria-label="Alternar ordenação">Destaques <span aria-hidden="true">⌄</span></button>
         </div>
-        <div class="collection-filter-list" id="collectionFilters" hidden role="group" aria-label="Filtrar por coleção"></div>
-        <div class="product-grid" id="productGrid" aria-live="polite"></div>
-        <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente outro termo ou escolha uma categoria diferente.</p><button class="text-link" id="clearFilters" type="button">Limpar busca e filtros →</button></div>
       </section>
 
       <section class="collection-banner" id="protecao">
