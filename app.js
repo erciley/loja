@@ -11,7 +11,7 @@ let onlyAvailable = false;
 let priceFloor = null;
 let priceCeiling = null;
 let currentDetailProduct = null;
-let products = starterProducts.map(product => ({ ...product, stock: null, imageUrl: "", active: true }));
+let products = starterProducts.map(product => ({ ...product, catalogSection: product.catalogSection || (["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos"), isNew: product.isNew ?? (product.tagType === "new" || product.tag === "Novidade"), stock: null, imageUrl: "", active: true }));
 let sortByPrice = false;
 let shippingQuote = null;
 let selectedShipping = null;
@@ -23,6 +23,18 @@ const searchInput = document.querySelector("#searchInput");
 const filterButtons = [...document.querySelectorAll(".filter-chip")];
 const accountDialog = document.querySelector("#accountDialog");
 const accountMessage = document.querySelector("#accountMessage");
+const catalogPage = location.pathname.replace(/\/$/, "") === "/catalogo";
+const homePage = !catalogPage && !/^\/produto\/[a-z0-9-]+\/?$/i.test(location.pathname);
+
+function setPageVisibility() {
+  document.body.classList.toggle("catalog-page", catalogPage);
+  document.querySelector("#headerSearch").hidden = !catalogPage;
+  document.querySelector("#catalogo").hidden = !catalogPage;
+  for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
+    const element = document.querySelector(selector);
+    if (element) element.hidden = !homePage;
+  }
+}
 
 function loadCart() {
   try { return JSON.parse(localStorage.getItem("colecao-viva-cart") || "{}"); }
@@ -46,7 +58,7 @@ function productCard(product) {
   const image = product.imageUrl ? `<img class="product-photo" src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" loading="lazy" />` : `<span class="art-glow"></span><div class="product-object"><span class="object-kind">AKARI CARDS</span><b class="object-mark">${safeText(product.mark)}</b><span class="object-name">${safeText(product.name.split(" · ")[0].toUpperCase())}</span><small class="object-kind">SÉRIE 01</small></div>`;
   const productHref = `/produto/${encodeURIComponent(product.id)}`;
   const condition = product.catalogSection === "avulsas" && product.condition ? `<small class="product-condition">Condição declarada: ${safeText(product.condition)}</small>` : "";
-  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "×" : "+"}</button></div></div></article>`;
+  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
 }
 function renderProducts() {
   const query = `${searchInput.value} ${document.querySelector("#catalogSearchInput").value}`.trim().toLocaleLowerCase("pt-BR");
@@ -75,9 +87,12 @@ function renderHomeSections() {
     ["explorar", "#homeExplorar", product => product.catalogSection === "produtos"]
   ];
   for (const [name, selector, predicate] of sections) {
-    const items = products.filter(product => predicate(product) && product.active !== false).slice(0, 4);
+    const items = products.filter(product => predicate(product) && product.active !== false);
     document.querySelector(selector).innerHTML = items.map(productCard).join("");
     document.querySelector(`[data-home-section="${name}"]`).hidden = items.length === 0;
+    const nextButton = document.querySelector(`[data-showcase-next="${selector.slice(1)}"]`);
+    const visibleCards = window.matchMedia("(max-width: 680px)").matches ? 2 : selector === "#homeAvulsas" ? 5 : 4;
+    if (nextButton) nextButton.hidden = items.length <= visibleCards;
   }
 }
 function renderCollectionFilters() {
@@ -123,7 +138,7 @@ function renderProductDetail() {
   document.querySelector("#detailBreadcrumbName").textContent = product.name;
   const collectionLink = document.querySelector("#detailCollectionLink");
   collectionLink.textContent = collection?.name || "Catálogo";
-  collectionLink.href = collection ? `/?colecao=${encodeURIComponent(collection.slug)}#catalogo` : "/#catalogo";
+  collectionLink.href = collection ? `/catalogo?colecao=${encodeURIComponent(collection.slug)}` : "/catalogo";
   document.querySelector("#detailCategory").textContent = `${product.categoryLabel || "Produto"}${product.condition ? ` · Condição ${product.condition}` : ""}`;
   document.querySelector("#detailName").textContent = product.name;
   document.querySelector("#detailPrice").textContent = formatPrice(product.price);
@@ -161,12 +176,12 @@ async function refreshStoreData() {
       if (Array.isArray(result.banners)) addManagedBanners(result.banners);
     }
   } catch { /* Os banners em destaque do HTML continuam disponíveis. */ }
-  const requestedCollection = new URLSearchParams(location.search).get("colecao");
+  const params = new URLSearchParams(location.search);
+  const requestedSection = params.get("secao");
+  if (catalogPage && ["todos", "produtos", "avulsas", "protecao", "novidades"].includes(requestedSection)) setFilter(requestedSection);
+  const requestedCollection = params.get("colecao");
   const collection = collections.find(item => item.slug === requestedCollection);
-  if (collection) {
-    setCollection(collection.id);
-    document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  if (collection && catalogPage) setCollection(collection.id);
 }
 function showToast(message) {
   const toast = document.querySelector("#toast");
@@ -324,6 +339,7 @@ function showShippingOptions(result) {
 }
 
 document.querySelector("#currentYear").textContent = new Date().getFullYear();
+setPageVisibility();
 renderProducts();
 renderCart();
 renderProductDetail();
@@ -357,6 +373,10 @@ document.querySelector("#vitrines").addEventListener("click", handleAddProductCl
 document.querySelectorAll("[data-nav-section]").forEach(link => link.addEventListener("click", () => {
   const section = link.dataset.navSection;
   if (["todos", "produtos", "avulsas", "protecao", "novidades"].includes(section)) setFilter(section === "novidades" ? "todos" : section);
+}));
+document.querySelectorAll("[data-showcase-next]").forEach(button => button.addEventListener("click", () => {
+  const track = document.getElementById(button.dataset.showcaseNext);
+  if (track) track.scrollBy({ left: track.clientWidth * 0.82, behavior: "smooth" });
 }));
 document.querySelectorAll("[data-home-filter]").forEach(link => link.addEventListener("click", () => setFilter(link.dataset.homeFilter)));
 document.querySelector("#detailAdd").addEventListener("click", () => addToCart(currentDetailProduct, document.querySelector("#detailQuantity").value));
@@ -477,8 +497,9 @@ function addManagedBanners(banners) {
     slide.dataset.managedBanner = String(banner.id);
     const link = document.createElement("a");
     link.className = "promo-image-link";
-    const destination = banner.collectionSlug ? `/?colecao=${encodeURIComponent(banner.collectionSlug)}#catalogo` : String(banner.linkUrl || "#catalogo");
-    link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "#catalogo";
+    let destination = banner.collectionSlug ? `/catalogo?colecao=${encodeURIComponent(banner.collectionSlug)}` : String(banner.linkUrl || "/catalogo");
+    if (destination === "#catalogo") destination = "/catalogo";
+    link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "/catalogo";
     link.setAttribute("aria-label", `Ver destaque: ${banner.title || "Akari Cards"}`);
     const image = document.createElement("img");
     image.src = banner.imageUrl;
@@ -492,7 +513,7 @@ function addManagedBanners(banners) {
   }
   slideElements = [...document.querySelectorAll(".promo-slide")];
   bindSlideDots();
-  document.querySelector(".promo-carousel").hidden = slideElements.length === 0;
+  document.querySelector(".promo-carousel").hidden = !homePage || slideElements.length === 0;
   document.querySelectorAll(".carousel-arrow, .carousel-controls").forEach(control => { control.hidden = slideElements.length <= 1; });
   if (slideElements.length) showSlide(Math.min(activeSlide, slideElements.length - 1));
 }
@@ -504,7 +525,7 @@ document.querySelector("#toggleSlides").addEventListener("click", event => {
 setInterval(() => { if (!slidesPaused && !document.hidden) showSlide(activeSlide + 1); }, 6000);
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && document.querySelector("#cartDrawer").classList.contains("is-open")) closeCart();
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); searchInput.focus(); }
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (catalogPage) searchInput.focus(); else location.assign("/catalogo"); }
 });
 
 const params = new URLSearchParams(location.search);

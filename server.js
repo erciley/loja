@@ -95,7 +95,7 @@ async function getStoreProducts() {
   return (data || []).map(formatProduct);
 }
 
-const fallbackBanners = [{ id: "reinado-delta", title: "Reino Delta", altText: "Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards.", imageUrl: "/banner-reinado-delta.png", linkUrl: "#catalogo" }];
+const fallbackBanners = [{ id: "reinado-delta", title: "Reino Delta", altText: "Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards.", imageUrl: "/banner-reinado-delta.png", linkUrl: "/catalogo" }];
 
 async function getStoreBanners() {
   const admin = getAdmin();
@@ -111,7 +111,7 @@ async function getStoreBanners() {
     if (collectionError) throw new Error(`Não consegui carregar a coleção dos banners: ${collectionError.message}`);
     collectionById = new Map((collectionRows || []).map(row => [row.id, row.slug]));
   }
-  return (data || []).map(row => ({ id: row.id, title: row.title, altText: row.alt_text, imageUrl: row.image_url, linkUrl: row.link_url || "#catalogo", collectionId: row.collection_id || "", collectionSlug: collectionById.get(row.collection_id) || "" }));
+  return (data || []).map(row => ({ id: row.id, title: row.title, altText: row.alt_text, imageUrl: row.image_url, linkUrl: row.link_url || "/catalogo", collectionId: row.collection_id || "", collectionSlug: collectionById.get(row.collection_id) || "" }));
 }
 
 function cleanProductInput(body = {}) {
@@ -628,6 +628,7 @@ app.post("/api/webhooks/infinitepay", async (req, res) => {
   }
 });
 
+app.get("/catalogo", (_req, res) => res.sendFile(path.join(here, "index.html")));
 app.get("/produto/:id", (req, res, next) => /^[a-z0-9][a-z0-9-]{1,79}$/i.test(req.params.id) ? res.sendFile(path.join(here, "index.html")) : next());
 const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"]]);
 for (const [route, file] of publicFiles) app.get(route, (_req, res) => res.sendFile(path.join(here, file)));

@@ -26,11 +26,11 @@
         <span class="brand-copy"><strong>AKARI CARDS</strong><small>cartas & colecionáveis</small></span>
       </a>
       <nav class="header-links" aria-label="Navegação principal">
-        <a href="#catalogo" data-nav-section="produtos">Produtos <span>⌄</span></a>
-        <a href="#catalogo" data-nav-section="avulsas">Cartas</a>
-        <a href="#catalogo" data-nav-section="todos">Coleções</a>
+        <a href="/catalogo?secao=produtos">Produtos <span>⌄</span></a>
+        <a href="/catalogo?secao=avulsas">Cartas</a>
+        <a href="/catalogo">Coleções</a>
       </nav>
-      <label class="search-box" for="searchInput">
+      <label class="search-box" for="searchInput" id="headerSearch" hidden>
         <input id="searchInput" type="search" placeholder="Buscar na loja" autocomplete="off" />
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
       </label>
@@ -78,26 +78,26 @@
 
       <section class="home-showcases" id="vitrines" aria-label="Vitrines do catálogo">
         <section class="home-showcase" data-home-section="novidades">
-          <div class="showcase-heading"><div><h2>Novidades</h2><p>Acabou de chegar na loja.</p></div><a href="#catalogo" data-nav-section="novidades">Ver todos ›</a></div>
-          <div class="showcase-grid" id="homeNovidades"></div>
+          <div class="showcase-heading"><div><h2>Novidades</h2><p>Acabou de chegar na loja.</p></div><a href="/catalogo?secao=novidades">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeNovidades"></div><button class="showcase-arrow" type="button" data-showcase-next="homeNovidades" aria-label="Ver mais novidades">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="avulsas">
-          <div class="showcase-heading"><div><h2>Cartas avulsas</h2><p>Cada carta com a condição declarada — e, nas mais caras, a foto da unidade que vai para você.</p></div><a href="#catalogo" data-nav-section="avulsas">Ver todas ›</a></div>
-          <div class="showcase-grid" id="homeAvulsas"></div>
+          <div class="showcase-heading"><div><h2>Cartas avulsas</h2><p>Cada carta com a condição declarada — e, nas mais caras, a foto da unidade que vai para você.</p></div><a href="/catalogo?secao=avulsas">Ver todas ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid showcase-singles-grid" id="homeAvulsas"></div><button class="showcase-arrow" type="button" data-showcase-next="homeAvulsas" aria-label="Ver mais cartas avulsas">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="protecao">
-          <div class="showcase-heading"><div><h2>Proteja suas cartas</h2><p>Sleeves, toploaders, cases e pastas para guardar a coleção.</p></div><a href="#catalogo" data-nav-section="protecao">Ver todos ›</a></div>
-          <div class="showcase-grid" id="homeProtecao"></div>
+          <div class="showcase-heading"><div><h2>Proteja suas cartas</h2><p>Sleeves, toploaders, cases e pastas para guardar a coleção.</p></div><a href="/catalogo?secao=protecao">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeProtecao"></div><button class="showcase-arrow" type="button" data-showcase-next="homeProtecao" aria-label="Ver mais acessórios">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="explorar">
-          <div class="showcase-heading"><div><h2>Mais para explorar</h2><p>Pronta-entrega, todos lacrados.</p></div><a href="#catalogo" data-nav-section="produtos">Ver catálogo ›</a></div>
-          <div class="showcase-grid" id="homeExplorar"></div>
+          <div class="showcase-heading"><div><h2>Mais para explorar</h2><p>Pronta-entrega, todos lacrados.</p></div><a href="/catalogo?secao=produtos">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeExplorar"></div><button class="showcase-arrow" type="button" data-showcase-next="homeExplorar" aria-label="Ver mais produtos">›</button></div>
         </section>
       </section>
 
-      <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle">
+      <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle" hidden>
         <div class="section-heading">
-          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo da Akari Cards<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
+          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo completo<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
           <span class="result-count" id="resultCount"></span>
         </div>
         <div class="catalog-layout">
@@ -106,6 +106,7 @@
             <label class="sidebar-group-title">Catálogo</label>
             <div class="filter-list" role="group" aria-label="Filtrar produtos">
               <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+              <button class="filter-chip" type="button" data-filter="novidades" aria-pressed="false">Novidades</button>
               <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Produtos lacrados</button>
               <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
               <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
@@ -125,32 +126,22 @@
         </div>
       </section>
 
-      <section class="collection-banner" id="protecao">
-        <div class="banner-symbol" aria-hidden="true"><span>✧</span><i></i><b></b></div>
-        <div><span class="eyebrow">CADA CARTA TEM SUA HISTÓRIA</span><h2>Guarde com carinho.<br /><em>Mostre com orgulho.</em></h2><p>Encontre sleeves, caixas e pastas para manter seus favoritos sempre por perto.</p></div>
-        <a class="button button-light" href="#catalogo" data-banner-filter="protecao">Ver acessórios <span aria-hidden="true">↗</span></a>
-      </section>
-
-      <section class="about-strip" id="sobre">
-        <span class="about-icon" aria-hidden="true">✦</span><div><strong>Uma loja feita no ritmo de quem coleciona.</strong><p>Novos produtos e detalhes da sua loja podem ser colocados neste espaço.</p></div><a class="text-link" href="#inicio">Voltar ao topo ↑</a>
-      </section>
     </main>
 
     <footer class="site-footer" id="rodape">
       <div class="footer-main">
         <nav class="footer-column" aria-label="A loja">
           <h3>a loja</h3>
-          <a href="#catalogo" data-nav-filter="todos">Todo o catálogo</a>
-          <a href="#catalogo" data-nav-filter="booster">Boosters</a>
-          <a href="#catalogo" data-nav-filter="kit">Kits e coleções</a>
-          <a href="#catalogo" data-nav-filter="protecao">Proteção de cartas</a>
-          <a href="#catalogo" data-nav-filter="organizacao">Pastas e organização</a>
+          <a href="/catalogo">Todo o catálogo</a>
+          <a href="/catalogo?secao=produtos">Produtos lacrados</a>
+          <a href="/catalogo?secao=avulsas">Cartas avulsas</a>
+          <a href="/catalogo?secao=protecao">Proteção de cartas</a>
         </nav>
         <nav class="footer-column" aria-label="Ajuda">
           <h3>ajuda</h3>
           <button type="button" data-footer-account>Minha conta e pedidos</button>
           <button type="button" data-footer-cart>Calcular o frete</button>
-          <a href="#sobre">Sobre a Akari Cards</a>
+          <a href="/#inicio">Voltar ao início</a>
         </nav>
       </div>
       <div class="footer-social-block">
