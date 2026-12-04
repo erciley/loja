@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7fb" />
+    <meta name="theme-color" content="#172344" />
     <meta name="description" content="Akari Cards: cartas, boosters, acessórios e itens para colecionadores." />
     <title>Akari Cards — cartas, boosters e acessórios</title>
     <link rel="stylesheet" href="styles.css" />
@@ -22,8 +22,7 @@
 
     <header class="shop-header" id="inicio">
       <a class="brand" href="#inicio" aria-label="Akari Cards, início">
-        <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
-        <span class="brand-copy"><strong>AKARI CARDS</strong><small>cartas & colecionáveis</small></span>
+        <img class="brand-logo" src="/akari-cards-logo.png" alt="Akari Cards" />
       </a>
       <nav class="header-links" aria-label="Navegação principal">
         <a href="/catalogo?secao=produtos">Produtos <span>⌄</span></a>
@@ -46,7 +45,13 @@
 
     <main>
       <section class="promo-carousel" aria-label="Destaques da loja">
-        <div class="promo-track" id="promoTrack" aria-live="polite"></div>
+        <div class="promo-track" id="promoTrack" aria-live="polite">
+          <article class="promo-slide promo-image-slide is-active" data-fallback-banner>
+            <a class="promo-image-link" href="/catalogo" aria-label="Ver a coleção Reino Delta no catálogo">
+              <img src="/banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta, disponível na Akari Cards." />
+            </a>
+          </article>
+        </div>
         <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior" hidden>‹</button>
         <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner" hidden>›</button>
         <div class="carousel-controls" hidden><div class="slide-dots" id="slideDots" aria-label="Escolher banner"></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>

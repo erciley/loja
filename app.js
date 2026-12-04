@@ -203,7 +203,11 @@ async function refreshStoreData() {
     const response = await fetch("/api/banners");
     if (response.ok) {
       const result = await response.json();
-      if (Array.isArray(result.banners)) addManagedBanners(result.banners);
+      if (Array.isArray(result.banners)) {
+        document.querySelectorAll("[data-fallback-banner]").forEach(slide => slide.remove());
+        slideElements = [...document.querySelectorAll(".promo-slide")];
+        addManagedBanners(result.banners);
+      }
     }
   } catch { /* Os banners em destaque do HTML continuam disponíveis. */ }
   const params = new URLSearchParams(location.search);
