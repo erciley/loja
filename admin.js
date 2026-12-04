@@ -166,7 +166,7 @@ function openProductEditor(product = null) {
   $("#productFormTitle").textContent = product ? "Editar produto" : "Novo produto";
   for (const [key, value] of Object.entries({
     id: product?.id || "", name: product?.name || "", category: product?.category || "booster", categoryLabel: product?.categoryLabel || "",
-    catalogSection: product?.catalogSection || "produtos", collectionId: product?.collectionId || "", condition: product?.condition || "", description: product?.description || "", price: product?.price ?? "", stock: product?.stock ?? "", tag: product?.tag || "", tagType: product?.tagType || "",
+    catalogSection: product?.catalogSection || "produtos", language: product?.language || "", collectionId: product?.collectionId || "", condition: product?.condition || "", description: product?.description || "", price: product?.price ?? "", stock: product?.stock ?? "", tag: product?.tag || "", tagType: product?.tagType || "",
     weight: product?.shipping?.weight ?? "0.08", width: product?.shipping?.width ?? "11", height: product?.shipping?.height ?? "17", length: product?.shipping?.length ?? "3"
   })) productForm.elements.namedItem(key).value = value;
   productForm.elements.namedItem("active").checked = product?.active !== false;
@@ -225,7 +225,7 @@ productForm.addEventListener("submit", async event => {
     const imageUrl = (await uploadImage(form.get("image"))) || editingImageUrl;
     const payload = {
       id: slugify(form.get("id")), name: String(form.get("name")).trim(), category: form.get("category"), categoryLabel: String(form.get("categoryLabel")).trim(),
-      collectionId: form.get("collectionId"), catalogSection: form.get("catalogSection"), condition: form.get("condition"), isNew: form.get("isNew") === "on", description: form.get("description"), price: Number(form.get("price")), stock: form.get("stock") === "" ? null : Number(form.get("stock")), tag: form.get("tag"), tagType: form.get("tagType"),
+      collectionId: form.get("collectionId"), catalogSection: form.get("catalogSection"), language: form.get("language"), condition: form.get("condition"), isNew: form.get("isNew") === "on", description: form.get("description"), price: Number(form.get("price")), stock: form.get("stock") === "" ? null : Number(form.get("stock")), tag: form.get("tag"), tagType: form.get("tagType"),
       imageUrl, active: form.get("active") === "on", art: ["#b4a7f3", "#6b5bbb"], mark: "✦",
       shipping: { weight: Number(form.get("weight")), width: Number(form.get("width")), height: Number(form.get("height")), length: Number(form.get("length")) }
     };
@@ -364,7 +364,7 @@ $("#bannerList").addEventListener("click", async event => {
     if (!banner) return;
     editingBannerId = banner.id;
     editingBannerImageUrl = banner.image_url;
-    for (const [key, value] of Object.entries({ title: banner.title, altText: banner.alt_text || "", linkUrl: banner.link_url || "#catalogo", collectionId: banner.collection_id || "" })) bannerForm.elements.namedItem(key).value = value;
+    for (const [key, value] of Object.entries({ title: banner.title, altText: banner.alt_text || "", linkUrl: banner.link_url || "/catalogo", collectionId: banner.collection_id || "" })) bannerForm.elements.namedItem(key).value = value;
     bannerForm.elements.namedItem("bannerId").value = banner.id;
     bannerForm.elements.namedItem("active").checked = banner.is_active;
     $("#bannerPreview").src = banner.image_url;

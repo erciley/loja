@@ -6,13 +6,17 @@ let session = null;
 let currentUser = null;
 let activeFilter = "todos";
 let activeCollectionId = "";
+let activeProductCategory = "";
+let activeLanguage = "";
 let collections = [];
 let onlyAvailable = false;
 let priceFloor = null;
 let priceCeiling = null;
 let currentDetailProduct = null;
 let products = starterProducts.map(product => ({ ...product, catalogSection: product.catalogSection || (["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos"), isNew: product.isNew ?? (product.tagType === "new" || product.tag === "Novidade"), stock: null, imageUrl: "", active: true }));
-let sortByPrice = false;
+let sortMode = "recent";
+let currentPage = 1;
+const pageSize = 24;
 let shippingQuote = null;
 let selectedShipping = null;
 let toastTimer;
@@ -20,15 +24,16 @@ let toastTimer;
 const cart = loadCart();
 const grid = document.querySelector("#productGrid");
 const searchInput = document.querySelector("#searchInput");
-const filterButtons = [...document.querySelectorAll(".filter-chip")];
+const filterButtons = [...document.querySelectorAll(".filter-chip[data-filter]")];
 const accountDialog = document.querySelector("#accountDialog");
 const accountMessage = document.querySelector("#accountMessage");
 const catalogPage = location.pathname.replace(/\/$/, "") === "/catalogo";
-const homePage = !catalogPage && !/^\/produto\/[a-z0-9-]+\/?$/i.test(location.pathname);
+const productPage = /^\/produto\/[a-z0-9-]+\/?$/i.test(location.pathname);
+const homePage = !catalogPage && !productPage;
 
 function setPageVisibility() {
   document.body.classList.toggle("catalog-page", catalogPage);
-  document.querySelector("#headerSearch").hidden = !catalogPage;
+  document.querySelector("#headerSearch").hidden = productPage;
   document.querySelector("#catalogo").hidden = !catalogPage;
   for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
     const element = document.querySelector(selector);
@@ -58,7 +63,8 @@ function productCard(product) {
   const image = product.imageUrl ? `<img class="product-photo" src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" loading="lazy" />` : `<span class="art-glow"></span><div class="product-object"><span class="object-kind">AKARI CARDS</span><b class="object-mark">${safeText(product.mark)}</b><span class="object-name">${safeText(product.name.split(" · ")[0].toUpperCase())}</span><small class="object-kind">SÉRIE 01</small></div>`;
   const productHref = `/produto/${encodeURIComponent(product.id)}`;
   const condition = product.catalogSection === "avulsas" && product.condition ? `<small class="product-condition">Condição declarada: ${safeText(product.condition)}</small>` : "";
-  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
+  const language = ({ ja: "🇯🇵", pt: "🇧🇷", zh: "🇨🇳" })[product.language] || "";
+  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}${language ? ` <span class="product-language-flag" aria-label="Idioma do item">${language}</span>` : ""}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
 }
 function renderProducts() {
   const query = `${searchInput.value} ${document.querySelector("#catalogSearchInput").value}`.trim().toLocaleLowerCase("pt-BR");
@@ -69,15 +75,40 @@ function renderProducts() {
     const matchesSearch = !query || `${product.name} ${product.categoryLabel}`.toLocaleLowerCase("pt-BR").includes(query);
     const matchesPrice = (priceFloor === null || Number(product.price) >= priceFloor) && (priceCeiling === null || Number(product.price) <= priceCeiling);
     const matchesAvailability = !onlyAvailable || product.stock === null || product.stock === undefined || Number(product.stock) > 0;
-    return matchesCategory && matchesCollection && matchesSearch && matchesPrice && matchesAvailability;
+    const matchesProductCategory = !activeProductCategory || product.categoryLabel === activeProductCategory;
+    const matchesLanguage = !activeLanguage || product.language === activeLanguage;
+    return product.active !== false && matchesCategory && matchesCollection && matchesSearch && matchesPrice && matchesAvailability && matchesProductCategory && matchesLanguage;
   });
-  if (sortByPrice) visible = [...visible].sort((a, b) => a.price - b.price);
-  grid.innerHTML = visible.map(productCard).join("");
+  if (sortMode === "price-asc") visible = [...visible].sort((a, b) => a.price - b.price);
+  else if (sortMode === "price-desc") visible = [...visible].sort((a, b) => b.price - a.price);
+  else if (sortMode === "recent") visible = [...visible].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || Number(b.sortOrder || 0) - Number(a.sortOrder || 0));
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  currentPage = Math.min(currentPage, pageCount);
+  grid.innerHTML = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(productCard).join("");
   document.querySelector("#emptySearch").hidden = visible.length > 0;
   document.querySelector("#resultCount").textContent = `${visible.length} ${visible.length === 1 ? "produto" : "produtos"}`;
   document.querySelector("#sidebarProductCount").textContent = visible.length;
-  document.querySelector("#catalogResultsLabel").textContent = `${visible.length} ${visible.length === 1 ? "produto" : "produtos"}`;
+  document.querySelector("#homeCatalogCount").textContent = `(${products.filter(product => product.active !== false).length})`;
+  renderCategoryTabs();
+  renderPagination(visible.length, pageCount);
   renderHomeSections();
+}
+function renderCategoryTabs() {
+  const holder = document.querySelector("#categoryTabs");
+  const matchesSection = product => activeFilter === "todos" || (activeFilter === "novidades" ? product.isNew : product.catalogSection === activeFilter);
+  const options = new Map();
+  products.filter(product => product.active !== false && matchesSection(product)).forEach(product => {
+    const name = product.categoryLabel || product.category;
+    if (name) options.set(name, (options.get(name) || 0) + 1);
+  });
+  const total = products.filter(product => product.active !== false && matchesSection(product)).length;
+  holder.innerHTML = `<button class="catalog-category-tab ${activeProductCategory ? "" : "is-active"}" type="button" data-product-category="" aria-pressed="${!activeProductCategory}">Tudo <span>${total}</span></button>${[...options].map(([name, count]) => `<button class="catalog-category-tab ${activeProductCategory === name ? "is-active" : ""}" type="button" data-product-category="${safeText(name)}" aria-pressed="${activeProductCategory === name}">${safeText(name)} <span>${count}</span></button>`).join("")}`;
+}
+function renderPagination(total, pageCount) {
+  const holder = document.querySelector("#catalogPagination");
+  if (pageCount <= 1) { holder.innerHTML = ""; return; }
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+  holder.innerHTML = `<button class="pagination-arrow" type="button" data-page="${Math.max(1, currentPage - 1)}" aria-label="Página anterior" ${currentPage === 1 ? "disabled" : ""}>‹</button>${pages.map(page => `<button class="pagination-number ${page === currentPage ? "is-active" : ""}" type="button" data-page="${page}" aria-current="${page === currentPage ? "page" : "false"}">${page}</button>`).join("")}<button class="pagination-arrow" type="button" data-page="${Math.min(pageCount, currentPage + 1)}" aria-label="Próxima página" ${currentPage === pageCount ? "disabled" : ""}>›</button><small>Página ${currentPage} de ${pageCount} · ${total} produtos</small>`;
 }
 function renderHomeSections() {
   const sections = [
@@ -96,9 +127,6 @@ function renderHomeSections() {
   }
 }
 function renderCollectionFilters() {
-  const filterHolder = document.querySelector("#collectionFilters");
-  filterHolder.hidden = !collections.length;
-  filterHolder.innerHTML = collections.map(collection => `<button class="collection-filter-chip ${activeCollectionId === collection.id ? "is-active" : ""}" type="button" data-collection-filter="${safeText(collection.id)}">${safeText(collection.name)}</button>`).join("");
   const select = document.querySelector("#collectionFilterSelect");
   const selected = activeCollectionId || select.value;
   select.innerHTML = `<option value="">Todas as coleções</option>${collections.map(collection => `<option value="${safeText(collection.id)}">${safeText(collection.name)}</option>`).join("")}`;
@@ -107,6 +135,8 @@ function renderCollectionFilters() {
 function setCollection(collectionId) {
   activeCollectionId = collectionId;
   activeFilter = "todos";
+  activeProductCategory = "";
+  currentPage = 1;
   filterButtons.forEach(button => {
     const active = button.dataset.filter === "todos";
     button.classList.toggle("is-active", active);
@@ -177,6 +207,13 @@ async function refreshStoreData() {
     }
   } catch { /* Os banners em destaque do HTML continuam disponíveis. */ }
   const params = new URLSearchParams(location.search);
+  const requestedQuery = params.get("q") || "";
+  if (catalogPage && requestedQuery) {
+    searchInput.value = requestedQuery;
+    document.querySelector("#catalogSearchInput").value = requestedQuery;
+    currentPage = 1;
+    renderProducts();
+  }
   const requestedSection = params.get("secao");
   if (catalogPage && ["todos", "produtos", "avulsas", "protecao", "novidades"].includes(requestedSection)) setFilter(requestedSection);
   const requestedCollection = params.get("colecao");
@@ -250,6 +287,14 @@ function closeCart() {
 function setFilter(filter) {
   activeFilter = filter;
   activeCollectionId = "";
+  activeProductCategory = "";
+  activeLanguage = "";
+  currentPage = 1;
+  document.querySelectorAll("[data-language-filter]").forEach(button => {
+    const active = button.dataset.languageFilter === "";
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   document.querySelector("#collectionFilterSelect").value = "";
   renderCollectionFilters();
   filterButtons.forEach(button => {
@@ -347,19 +392,53 @@ const authReady = initializeAuth();
 refreshStoreData();
 
 filterButtons.forEach(button => button.addEventListener("click", () => setFilter(button.dataset.filter)));
-searchInput.addEventListener("input", () => { document.querySelector("#catalogSearchInput").value = searchInput.value; renderProducts(); });
-document.querySelector("#catalogSearchInput").addEventListener("input", event => { searchInput.value = event.currentTarget.value; renderProducts(); });
+searchInput.addEventListener("input", () => { document.querySelector("#catalogSearchInput").value = searchInput.value; currentPage = 1; renderProducts(); });
+searchInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !catalogPage) {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    location.assign(`/catalogo${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+  }
+});
+document.querySelector("#catalogSearchInput").addEventListener("input", event => { searchInput.value = event.currentTarget.value; currentPage = 1; renderProducts(); });
 document.querySelector("#collectionFilterSelect").addEventListener("change", event => setCollection(event.currentTarget.value));
-document.querySelector("#collectionFilters").addEventListener("click", event => {
-  const button = event.target.closest("[data-collection-filter]");
-  if (button) setCollection(button.dataset.collectionFilter);
+document.querySelector("#categoryTabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-product-category]");
+  if (!button) return;
+  activeProductCategory = button.dataset.productCategory;
+  currentPage = 1;
+  renderProducts();
+});
+document.querySelector("#languageFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-language-filter]");
+  if (!button) return;
+  activeLanguage = button.dataset.languageFilter;
+  currentPage = 1;
+  document.querySelectorAll("[data-language-filter]").forEach(option => {
+    const active = option === button;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-pressed", String(active));
+  });
+  renderProducts();
+});
+document.querySelector("#availabilityFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-availability]");
+  if (!button) return;
+  onlyAvailable = button.dataset.availability === "available";
+  currentPage = 1;
+  document.querySelectorAll("[data-availability]").forEach(option => {
+    const active = option === button;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-pressed", String(active));
+  });
+  renderProducts();
 });
 document.querySelector("#applyCatalogFilters").addEventListener("click", () => {
   const minimum = Number(document.querySelector("#priceMin").value);
   const maximum = Number(document.querySelector("#priceMax").value);
   priceFloor = document.querySelector("#priceMin").value === "" ? null : minimum;
   priceCeiling = document.querySelector("#priceMax").value === "" ? null : maximum;
-  onlyAvailable = document.querySelector("#availableOnly").checked;
+  currentPage = 1;
   renderProducts();
 });
 function handleAddProductClick(event) {
@@ -420,12 +499,28 @@ document.querySelector("#openCart").addEventListener("click", openCart);
 document.querySelector("#closeCart").addEventListener("click", closeCart);
 document.querySelector("#cartBackdrop").addEventListener("click", closeCart);
 document.querySelector("#continueShopping").addEventListener("click", closeCart);
-document.querySelector("#sortButton").addEventListener("click", event => {
-  sortByPrice = !sortByPrice;
-  event.currentTarget.innerHTML = sortByPrice ? 'Menor preço <span aria-hidden="true">↕</span>' : 'Destaques <span aria-hidden="true">⌄</span>';
+document.querySelector("#sortSelect").addEventListener("change", event => {
+  sortMode = event.currentTarget.value;
+  currentPage = 1;
   renderProducts();
 });
-document.querySelector("#clearFilters").addEventListener("click", () => { searchInput.value = ""; setFilter("todos"); });
+document.querySelector("#catalogPagination").addEventListener("click", event => {
+  const button = event.target.closest("[data-page]");
+  if (!button) return;
+  currentPage = Number(button.dataset.page) || 1;
+  renderProducts();
+  document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("#clearFilters").addEventListener("click", () => {
+  searchInput.value = "";
+  document.querySelector("#catalogSearchInput").value = "";
+  document.querySelector("#priceMin").value = "";
+  document.querySelector("#priceMax").value = "";
+  onlyAvailable = false;
+  activeLanguage = "";
+  setFilter("todos");
+  document.querySelector('[data-availability="all"]').click();
+});
 document.querySelectorAll("[data-nav-filter], [data-banner-filter]").forEach(link => link.addEventListener("click", () => setFilter(link.dataset.navFilter || link.dataset.bannerFilter)));
 
 document.querySelector("#openAccount").addEventListener("click", () => openAccount());

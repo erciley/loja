@@ -63,6 +63,7 @@ function formatProduct(row) {
     category: row.category,
     categoryLabel: row.category_label,
     catalogSection: row.catalog_section || "produtos",
+    language: row.language || "",
     condition: row.condition || "",
     isNew: Boolean(row.is_new),
     price: Number(row.price),
@@ -74,7 +75,9 @@ function formatProduct(row) {
     stock: row.stock === null || row.stock === undefined ? null : Number(row.stock),
     imageUrl: row.image_url || "",
     collectionId: row.collection_id || "",
-    active: row.is_active !== false
+    active: row.is_active !== false,
+    createdAt: row.created_at || "",
+    sortOrder: Number(row.sort_order) || 0
   };
 }
 
@@ -89,7 +92,7 @@ function formatCollection(row) {
 async function getStoreProducts() {
   const { data, error } = await getAdmin().from("store_products").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   if (error) {
-    if (missingPanelTable(error)) return products.map(product => ({ ...product, description: "", catalogSection: ["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos", condition: "", isNew: product.tagType === "new", stock: null, imageUrl: "", collectionId: "", active: true }));
+    if (missingPanelTable(error)) return products.map(product => ({ ...product, description: "", catalogSection: ["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos", language: "", condition: "", isNew: product.tagType === "new", stock: null, imageUrl: "", collectionId: "", active: true }));
     throw new Error(`Não consegui carregar os produtos: ${error.message}`);
   }
   return (data || []).map(formatProduct);
@@ -120,6 +123,7 @@ function cleanProductInput(body = {}) {
   const category = String(body.category || "").trim();
   const categoryLabel = String(body.categoryLabel || "").trim();
   const catalogSection = String(body.catalogSection || "produtos").trim();
+  const language = String(body.language || "").trim();
   const condition = String(body.condition || "").trim().toUpperCase();
   const isNew = Boolean(body.isNew);
   const price = Number(body.price);
@@ -130,13 +134,14 @@ function cleanProductInput(body = {}) {
   if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(id)) throw new Error("Use um identificador com letras minúsculas, números e hífens.");
   if (!name || !category || !categoryLabel || !Number.isFinite(price) || price < 0) throw new Error("Preencha nome, categoria e preço válido.");
   if (!["produtos", "avulsas", "protecao"].includes(catalogSection)) throw new Error("Escolha uma das categorias do catálogo.");
+  if (!["", "ja", "pt", "zh"].includes(language)) throw new Error("Escolha um idioma válido.");
   if (condition && !["NM", "LP", "MP", "HP", "DMG"].includes(condition)) throw new Error("Escolha uma condição válida para a carta.");
   if (catalogSection === "avulsas" && !condition) throw new Error("Informe a condição declarada da carta avulsa.");
   if (stock !== null && (!Number.isInteger(stock) || stock < 0)) throw new Error("O estoque precisa ser um número inteiro igual ou maior que zero.");
   if (collectionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(collectionId)) throw new Error("Escolha uma coleção válida.");
   const dimensions = { width: Number(shipping.width), height: Number(shipping.height), length: Number(shipping.length), weight: Number(shipping.weight) };
   if (Object.values(dimensions).some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Preencha peso e dimensões de envio com valores maiores que zero.");
-  return { id, name, description: String(body.description || "").trim().slice(0, 1500), category, category_label: categoryLabel, catalog_section: catalogSection, condition, is_new: isNew, price, tag: String(body.tag || "").trim().slice(0, 50), tag_type: String(body.tagType || "").trim().slice(0, 20), mark: String(body.mark || "✦").slice(0, 8), art, shipping: dimensions, stock, image_url: String(body.imageUrl || "").trim().slice(0, 1000), collection_id: collectionId || null, is_active: body.active !== false };
+  return { id, name, description: String(body.description || "").trim().slice(0, 1500), category, category_label: categoryLabel, catalog_section: catalogSection, language, condition, is_new: isNew, price, tag: String(body.tag || "").trim().slice(0, 50), tag_type: String(body.tagType || "").trim().slice(0, 20), mark: String(body.mark || "✦").slice(0, 8), art, shipping: dimensions, stock, image_url: String(body.imageUrl || "").trim().slice(0, 1000), collection_id: collectionId || null, is_active: body.active !== false };
 }
 
 function slugify(value) {
@@ -144,8 +149,8 @@ function slugify(value) {
 }
 
 function safeLink(value) {
-  const link = String(value || "#catalogo").trim().slice(0, 1000);
-  return link.startsWith("#") || (link.startsWith("/") && !link.startsWith("//")) || /^https?:\/\//i.test(link) ? link : "#catalogo";
+  const link = String(value || "/catalogo").trim().slice(0, 1000);
+  return link.startsWith("#") || (link.startsWith("/") && !link.startsWith("//")) || /^https?:\/\//i.test(link) ? link : "/catalogo";
 }
 
 function getMeBase() {

@@ -93,9 +93,11 @@
           <div class="showcase-heading"><div><h2>Mais para explorar</h2><p>Pronta-entrega, todos lacrados.</p></div><a href="/catalogo?secao=produtos">Ver todos ›</a></div>
           <div class="showcase-carousel"><div class="showcase-grid" id="homeExplorar"></div><button class="showcase-arrow" type="button" data-showcase-next="homeExplorar" aria-label="Ver mais produtos">›</button></div>
         </section>
+        <a class="home-catalog-link" href="/catalogo">Ver o catálogo completo <span id="homeCatalogCount"></span> ›</a>
       </section>
 
       <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle" hidden>
+        <nav class="catalog-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><span>Catálogo</span></nav>
         <div class="section-heading">
           <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo completo<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
           <span class="result-count" id="resultCount"></span>
@@ -103,25 +105,26 @@
         <div class="catalog-layout">
           <aside class="catalog-sidebar" aria-label="Filtros do catálogo">
             <div class="sidebar-title"><h3>Filtros</h3><span id="sidebarProductCount"></span></div>
-            <label class="sidebar-group-title">Catálogo</label>
+            <label class="sidebar-group-title">Categoria</label>
             <div class="filter-list" role="group" aria-label="Filtrar produtos">
               <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Todos</button>
-              <button class="filter-chip" type="button" data-filter="novidades" aria-pressed="false">Novidades</button>
-              <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Produtos lacrados</button>
+              <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Selados</button>
               <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
               <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
+              <button class="filter-chip" type="button" data-filter="novidades" aria-pressed="false">Novidades</button>
             </div>
             <label class="sidebar-field">Buscar<input id="catalogSearchInput" type="search" placeholder="Nome do produto" autocomplete="off" /></label>
             <label class="sidebar-field">Coleção<select id="collectionFilterSelect"><option value="">Todas as coleções</option></select></label>
+            <fieldset class="language-filter"><legend>Idioma</legend><div id="languageFilters" class="filter-list" role="group" aria-label="Filtrar por idioma"><button class="filter-chip is-active" type="button" data-language-filter="" aria-pressed="true">Todos</button><button class="filter-chip" type="button" data-language-filter="ja" aria-pressed="false">Japonês</button><button class="filter-chip" type="button" data-language-filter="pt" aria-pressed="false">Português</button><button class="filter-chip" type="button" data-language-filter="zh" aria-pressed="false">Chinês</button></div></fieldset>
             <fieldset class="price-filter"><legend>Preço (R$)</legend><div><input id="priceMin" type="number" min="0" step="0.01" placeholder="De" aria-label="Preço mínimo" /><span>até</span><input id="priceMax" type="number" min="0" step="0.01" placeholder="Até" aria-label="Preço máximo" /></div></fieldset>
-            <label class="available-filter"><input id="availableOnly" type="checkbox" /> Somente disponíveis</label>
+            <div class="available-filter"><span>Mostrar</span><div id="availabilityFilters" class="filter-list" role="group" aria-label="Disponibilidade"><button class="filter-chip is-active" type="button" data-availability="all" aria-pressed="true">Tudo</button><button class="filter-chip" type="button" data-availability="available" aria-pressed="false">Disponíveis</button></div></div>
             <button class="apply-filters" id="applyCatalogFilters" type="button">Aplicar filtros</button>
           </aside>
           <div class="catalog-results">
-            <div class="catalog-toolbar"><span class="catalog-results-label" id="catalogResultsLabel"></span><button class="sort-button" id="sortButton" type="button" aria-label="Alternar ordenação">Em destaque <span aria-hidden="true">⌄</span></button></div>
-            <div class="collection-filter-list" id="collectionFilters" hidden role="group" aria-label="Filtrar por coleção"></div>
+            <div class="catalog-toolbar"><nav class="catalog-category-tabs" id="categoryTabs" aria-label="Categorias de produtos"></nav><label class="sort-select-label">Ordenar<select id="sortSelect" aria-label="Ordenar produtos"><option value="featured">Em destaque</option><option value="recent" selected>Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label></div>
             <div class="product-grid" id="productGrid" aria-live="polite"></div>
             <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente mudar os filtros ou escolher outra coleção.</p><button class="text-link" id="clearFilters" type="button">Limpar filtros →</button></div>
+            <nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
           </div>
         </div>
       </section>
