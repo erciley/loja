@@ -6,6 +6,19 @@
     <meta name="theme-color" content="#172344" />
     <meta name="description" content="Akari Cards: cartas, boosters, acessórios e itens para colecionadores." />
     <title>Akari Cards — cartas, boosters e acessórios</title>
+    <script>
+      (() => {
+        const updateSky = () => {
+          const hour = new Date().getHours();
+          const theme = hour >= 6 && hour < 18 ? "day" : "night";
+          document.documentElement.dataset.skyTheme = theme;
+          const color = document.querySelector('meta[name="theme-color"]');
+          if (color) color.content = theme === "day" ? "#9bb7df" : "#172344";
+        };
+        updateSky();
+        window.setInterval(updateSky, 60_000);
+      })();
+    </script>
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="app.js"></script>
   </head>

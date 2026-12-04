@@ -8,6 +8,7 @@ let editingId = null;
 let editingImageUrl = "";
 let editingBannerId = null;
 let editingBannerImageUrl = "";
+let editingMobileBannerImageUrl = "";
 let collectionSlugIsManual = false;
 
 const $ = selector => document.querySelector(selector);
@@ -103,7 +104,7 @@ async function loadProducts() {
 function bannerRow(banner) {
   const active = banner.is_active !== false;
   const linkedCollection = collections.find(item => item.id === banner.collection_id);
-  return `<article class="banner-row ${active ? "" : "is-hidden"}" data-banner-row="${esc(banner.id)}"><img src="${esc(banner.image_url)}" alt="" /><div class="banner-row-footer"><div><strong>${esc(banner.title)}</strong><small>${active ? "Visível na página inicial" : "Oculto na página inicial"}${linkedCollection ? ` · abre ${esc(linkedCollection.name)}` : ""}</small></div><div><button type="button" class="row-action" data-edit-banner="${esc(banner.id)}">Alterar</button><button type="button" class="row-action" data-toggle-banner="${esc(banner.id)}">${active ? "Ocultar" : "Mostrar"}</button><button type="button" class="row-action danger" data-delete-banner="${esc(banner.id)}">Excluir</button></div></div></article>`;
+  return `<article class="banner-row ${active ? "" : "is-hidden"}" data-banner-row="${esc(banner.id)}"><img src="${esc(banner.image_url)}" alt="" /><div class="banner-row-footer"><div><strong>${esc(banner.title)}</strong><small>${active ? "Visível na página inicial" : "Oculto na página inicial"}${banner.mobile_image_url ? " · arte mobile definida" : " · mesma arte em todas as telas"}${linkedCollection ? ` · abre ${esc(linkedCollection.name)}` : ""}</small></div><div><button type="button" class="row-action" data-edit-banner="${esc(banner.id)}">Alterar</button><button type="button" class="row-action" data-toggle-banner="${esc(banner.id)}">${active ? "Ocultar" : "Mostrar"}</button><button type="button" class="row-action danger" data-delete-banner="${esc(banner.id)}">Excluir</button></div></div></article>`;
 }
 function collectionRow(collection) {
   return `<article class="collection-row ${collection.active ? "" : "is-hidden"}"><div><strong>${esc(collection.name)}</strong><small>/${esc(collection.slug)} · ${collection.productCount || 0} produto(s) · ${collection.bannerCount || 0} banner(s)${collection.active ? "" : " · oculta"}</small></div><div class="row-actions"><button type="button" class="row-action" data-edit-collection="${esc(collection.id)}">Editar</button><button type="button" class="row-action danger" data-delete-collection="${esc(collection.id)}">Excluir</button></div></article>`;
@@ -322,12 +323,25 @@ bannerForm.elements.namedItem("image").addEventListener("change", async event =>
   preview.src = await readFileAsDataUrl(file);
   preview.hidden = false;
 });
+bannerForm.elements.namedItem("mobileImage").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  const preview = $("#mobileBannerPreview");
+  if (!file) { preview.hidden = true; return; }
+  preview.src = await readFileAsDataUrl(file);
+  preview.hidden = false;
+});
+bannerForm.elements.namedItem("mobileImageEnabled").addEventListener("change", event => {
+  $("#mobileBannerFields").hidden = !event.target.checked;
+});
 $("#cancelBannerEdit").addEventListener("click", () => {
   bannerForm.reset();
   bannerForm.elements.namedItem("bannerId").value = "";
   editingBannerId = null;
   editingBannerImageUrl = "";
+  editingMobileBannerImageUrl = "";
   $("#bannerPreview").hidden = true;
+  $("#mobileBannerPreview").hidden = true;
+  $("#mobileBannerFields").hidden = true;
   $("#bannerForm").querySelector("h3").textContent = "Adicionar banner";
   bannerForm.querySelector('button[type="submit"]').innerHTML = "Adicionar banner <span>→</span>";
   $("#cancelBannerEdit").hidden = true;
@@ -340,16 +354,22 @@ bannerForm.addEventListener("submit", async event => {
     setBusy(button, true, "Salvando banner…");
     const imageUrl = (await uploadImage(form.get("image"))) || editingBannerImageUrl;
     if (!imageUrl) throw new Error("Escolha a imagem do banner.");
-    const payload = { title: form.get("title"), altText: form.get("altText"), imageUrl, linkUrl: form.get("linkUrl"), collectionId: form.get("collectionId"), active: form.get("active") === "on", sortOrder: banners.length * 10 + 10 };
+    const mobileImageEnabled = form.get("mobileImageEnabled") === "on";
+    const mobileImageUrl = mobileImageEnabled ? (await uploadImage(form.get("mobileImage")) || editingMobileBannerImageUrl) : "";
+    if (mobileImageEnabled && !mobileImageUrl) throw new Error("Escolha a imagem para celular ou desmarque essa opção.");
+    const payload = { title: form.get("title"), altText: form.get("altText"), imageUrl, mobileImageUrl, linkUrl: form.get("linkUrl"), collectionId: form.get("collectionId"), active: form.get("active") === "on", sortOrder: banners.length * 10 + 10 };
     await api(editingBannerId ? `/api/admin/banners/${encodeURIComponent(editingBannerId)}` : "/api/admin/banners", { method: editingBannerId ? "PUT" : "POST", body: JSON.stringify(payload) });
     bannerForm.reset();
     bannerForm.elements.namedItem("bannerId").value = "";
     editingBannerId = null;
     editingBannerImageUrl = "";
+    editingMobileBannerImageUrl = "";
     $("#bannerForm").querySelector("h3").textContent = "Adicionar banner";
     button.innerHTML = "Adicionar banner <span>→</span>";
     $("#cancelBannerEdit").hidden = true;
     $("#bannerPreview").hidden = true;
+    $("#mobileBannerPreview").hidden = true;
+    $("#mobileBannerFields").hidden = true;
     flash("Banner salvo na página inicial.");
     await loadBanners();
   } catch (error) { flash(error.message, true); }
@@ -364,11 +384,20 @@ $("#bannerList").addEventListener("click", async event => {
     if (!banner) return;
     editingBannerId = banner.id;
     editingBannerImageUrl = banner.image_url;
+    editingMobileBannerImageUrl = banner.mobile_image_url || "";
     for (const [key, value] of Object.entries({ title: banner.title, altText: banner.alt_text || "", linkUrl: banner.link_url || "/catalogo", collectionId: banner.collection_id || "" })) bannerForm.elements.namedItem(key).value = value;
     bannerForm.elements.namedItem("bannerId").value = banner.id;
     bannerForm.elements.namedItem("active").checked = banner.is_active;
+    bannerForm.elements.namedItem("mobileImageEnabled").checked = Boolean(editingMobileBannerImageUrl);
+    $("#mobileBannerFields").hidden = !editingMobileBannerImageUrl;
     $("#bannerPreview").src = banner.image_url;
     $("#bannerPreview").hidden = false;
+    if (editingMobileBannerImageUrl) {
+      $("#mobileBannerPreview").src = editingMobileBannerImageUrl;
+      $("#mobileBannerPreview").hidden = false;
+    } else {
+      $("#mobileBannerPreview").hidden = true;
+    }
     $("#bannerForm").querySelector("h3").textContent = "Alterar banner";
     bannerForm.querySelector('button[type="submit"]').innerHTML = "Salvar alterações <span>→</span>";
     $("#cancelBannerEdit").hidden = false;

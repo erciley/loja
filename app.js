@@ -1,16 +1,5 @@
 import { products as starterProducts } from "./products.js";
 
-function applyTimeOfDayTheme() {
-  const hour = new Date().getHours();
-  const theme = hour >= 6 && hour < 18 ? "day" : "night";
-  document.documentElement.dataset.skyTheme = theme;
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = theme === "day" ? "#9bb7df" : "#172344";
-}
-
-applyTimeOfDayTheme();
-window.setInterval(applyTimeOfDayTheme, 60_000);
-
 const supabaseSdkUrl = "https://esm.sh/@supabase/supabase-js@2";
 let supabase = null;
 let session = null;
@@ -592,6 +581,7 @@ function showSlide(index) {
   activeSlide = (index + slideElements.length) % slideElements.length;
   slideElements.forEach((slide, i) => slide.classList.toggle("is-active", i === activeSlide));
   slideDots.forEach((dot, i) => dot.classList.toggle("is-active", i === activeSlide));
+  document.querySelector(".promo-carousel").classList.toggle("mobile-image-active", slideElements[activeSlide]?.classList.contains("has-mobile-image") || false);
 }
 document.querySelector("#previousSlide").addEventListener("click", () => showSlide(activeSlide - 1));
 document.querySelector("#nextSlide").addEventListener("click", () => showSlide(activeSlide + 1));
@@ -605,17 +595,26 @@ function addManagedBanners(banners) {
     const slide = document.createElement("article");
     slide.className = "promo-slide promo-image-slide";
     slide.dataset.managedBanner = String(banner.id);
+    if (banner.mobileImageUrl) slide.classList.add("has-mobile-image");
     const link = document.createElement("a");
     link.className = "promo-image-link";
     let destination = banner.collectionSlug ? `/catalogo?colecao=${encodeURIComponent(banner.collectionSlug)}` : String(banner.linkUrl || "/catalogo");
     if (destination === "#catalogo") destination = "/catalogo";
     link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "/catalogo";
     link.setAttribute("aria-label", `Ver destaque: ${banner.title || "Akari Cards"}`);
+    const picture = document.createElement("picture");
+    picture.className = "promo-image-picture";
+    if (banner.mobileImageUrl) {
+      const mobileSource = document.createElement("source");
+      mobileSource.media = "(max-width: 640px)";
+      mobileSource.srcset = banner.mobileImageUrl;
+      picture.append(mobileSource);
+    }
     const image = document.createElement("img");
     image.src = banner.imageUrl;
     image.alt = banner.altText || banner.title || "Banner da Akari Cards";
     image.loading = "lazy";
-    link.append(image); slide.append(link); track.append(slide);
+    picture.append(image); link.append(picture); slide.append(link); track.append(slide);
     const dot = document.createElement("button");
     dot.type = "button"; dot.setAttribute("aria-label", `Banner ${slideElements.length + 1}: ${banner.title || "destaque"}`);
     dots.append(dot);

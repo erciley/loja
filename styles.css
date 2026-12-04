@@ -254,7 +254,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 }
 
 /* Borda de grama em pixels, combinando com o fundo espacial. */
-.site-footer::before{height:72px;background-image:url("pixel-grass-divider.svg");background-position:left top;background-repeat:repeat-x;background-size:72px 54px;image-rendering:pixelated}
+.site-footer::before{height:72px;background-image:url("pixel-grass-divider.svg");background-position:left top;background-repeat:repeat-x;background-size:96px 72px;image-rendering:pixelated}
 .site-footer{padding-top:88px}
 @media(max-width:640px){.site-footer{padding-top:78px}}
 .product-art.has-photo{background:#fff!important}
@@ -488,7 +488,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 /* Banner mantém a proporção da arte enviada (2102 × 703, aproximadamente 3:1) em todas as telas. */
 .promo-carousel{width:min(1104px,calc(100% - 40px));height:auto;min-height:0;aspect-ratio:2102 / 703}
 .promo-image-link,.promo-image-slide img{width:100%;height:100%}
-.promo-image-slide img{object-fit:contain;object-position:center}
+.promo-image-slide img{object-fit:cover;object-position:center}
 @media(max-width:640px){.promo-carousel{width:calc(100% - 20px);height:auto;min-height:0;aspect-ratio:2102 / 703}}
 
 /* Contraste no carrinho claro e nos filtros escuros do catálogo. */
