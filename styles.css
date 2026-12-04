@@ -424,3 +424,16 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
   .showcase-grid .product-price{font-size:17px}
   .showcase-arrow{right:-8px;width:34px;height:34px;font-size:24px}
 }
+
+/* Espíritos pixelados atravessam o céu atrás das vitrines, sem alterar as nuvens. */
+.pixel-pokemon{position:absolute;left:0;height:auto;image-rendering:pixelated;opacity:.56;pointer-events:none;filter:drop-shadow(0 0 8px #728fff66);will-change:transform;animation-name:pokemon-across;animation-timing-function:linear;animation-iteration-count:infinite}
+.pokemon-litwick{top:22%;width:44px;animation-duration:42s;animation-delay:-18s}
+.pokemon-lampent{top:49%;width:70px;animation-duration:55s;animation-delay:-37s}
+.pokemon-chandelure{top:73%;width:112px;animation-duration:68s;animation-delay:-51s}
+@keyframes pokemon-across{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 180px))}}
+@media(max-width:680px){
+  .pokemon-litwick{top:34%;width:32px;animation-duration:38s}
+  .pokemon-lampent{top:59%;width:52px;animation-duration:48s}
+  .pokemon-chandelure{top:79%;width:78px;animation-duration:58s}
+}
+@media(prefers-reduced-motion:reduce){.pixel-pokemon{animation:none!important}}
