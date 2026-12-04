@@ -1,28 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="72" viewBox="0 0 96 72" shape-rendering="crispEdges">
-  <rect y="24" width="96" height="48" fill="#416622"/>
-  <rect y="24" width="96" height="12" fill="#587f2a"/>
-  <rect x="0" y="12" width="12" height="12" fill="#82ad42"/>
-  <rect x="12" width="12" height="24" fill="#a5ce58"/>
-  <rect x="24" y="12" width="12" height="12" fill="#75a339"/>
-  <rect x="36" width="12" height="24" fill="#92bd4b"/>
-  <rect x="48" y="12" width="12" height="12" fill="#a5ce58"/>
-  <rect x="60" width="12" height="24" fill="#82ad42"/>
-  <rect x="72" y="12" width="12" height="12" fill="#a5ce58"/>
-  <rect x="84" y="12" width="12" height="12" fill="#82ad42"/>
-  <rect x="12" y="24" width="12" height="12" fill="#719b39"/>
-  <rect x="36" y="24" width="12" height="12" fill="#6a9234"/>
-  <rect x="60" y="24" width="12" height="12" fill="#719b39"/>
-  <rect x="84" y="24" width="12" height="12" fill="#6a9234"/>
-  <rect x="0" y="36" width="12" height="12" fill="#4c7328"/>
-  <rect x="24" y="36" width="12" height="12" fill="#4b7028"/>
-  <rect x="48" y="36" width="12" height="12" fill="#4c7328"/>
-  <rect x="72" y="36" width="12" height="12" fill="#4b7028"/>
-  <rect x="12" y="48" width="12" height="12" fill="#3e6024"/>
-  <rect x="36" y="48" width="12" height="12" fill="#4d7429"/>
-  <rect x="60" y="48" width="12" height="12" fill="#3e6024"/>
-  <rect x="84" y="48" width="12" height="12" fill="#4d7429"/>
-  <rect y="60" width="12" height="12" fill="#4a6d27"/>
-  <rect x="24" y="60" width="12" height="12" fill="#4a6d27"/>
-  <rect x="48" y="60" width="12" height="12" fill="#4a6d27"/>
-  <rect x="72" y="60" width="12" height="12" fill="#4a6d27"/>
+  <!-- Céu transparente: deixa o fundo do site aparecer acima da grama. -->
+  <!-- Solo e faixa superior da grama. -->
+  <rect y="24" width="96" height="48" fill="#456b27"/>
+  <rect y="24" width="96" height="8" fill="#668f31"/>
+  <rect y="32" width="96" height="8" fill="#587f2d"/>
+  <rect y="40" width="96" height="8" fill="#4e752a"/>
+  <rect y="48" width="96" height="24" fill="#426523"/>
+
+  <!-- Tufos irregulares em blocos, no estilo da referência. -->
+  <rect x="0" y="16" width="8" height="16" fill="#8fbd43"/>
+  <rect x="8" y="24" width="8" height="8" fill="#a6ce58"/>
+  <rect x="16" y="8" width="8" height="24" fill="#a2cb50"/>
+  <rect x="24" y="16" width="8" height="16" fill="#78a63a"/>
+  <rect x="32" y="24" width="8" height="8" fill="#a6ce58"/>
+  <rect x="40" y="8" width="8" height="24" fill="#91bd46"/>
+  <rect x="48" y="16" width="8" height="16" fill="#a6ce58"/>
+  <rect x="56" y="24" width="8" height="8" fill="#78a63a"/>
+  <rect x="64" y="8" width="8" height="24" fill="#a2cb50"/>
+  <rect x="72" y="16" width="8" height="16" fill="#83b13e"/>
+  <rect x="80" y="24" width="8" height="8" fill="#a6ce58"/>
+  <rect x="88" y="8" width="8" height="24" fill="#91bd46"/>
+
+  <!-- Pixels de luz e sombra na superfície e no solo. -->
+  <rect x="0" y="24" width="8" height="8" fill="#76a43a"/>
+  <rect x="16" y="24" width="8" height="8" fill="#78a63a"/>
+  <rect x="40" y="24" width="8" height="8" fill="#77a43a"/>
+  <rect x="64" y="24" width="8" height="8" fill="#78a63a"/>
+  <rect x="88" y="24" width="8" height="8" fill="#77a43a"/>
+  <rect x="8" y="32" width="8" height="8" fill="#739b37"/>
+  <rect x="32" y="32" width="8" height="8" fill="#739b37"/>
+  <rect x="56" y="32" width="8" height="8" fill="#739b37"/>
+  <rect x="80" y="32" width="8" height="8" fill="#739b37"/>
+  <rect x="0" y="40" width="8" height="8" fill="#5a812e"/>
+  <rect x="24" y="40" width="8" height="8" fill="#638a31"/>
+  <rect x="48" y="40" width="8" height="8" fill="#5a812e"/>
+  <rect x="72" y="40" width="8" height="8" fill="#638a31"/>
+  <rect x="16" y="48" width="8" height="8" fill="#4c7028"/>
+  <rect x="40" y="48" width="8" height="8" fill="#4a6e27"/>
+  <rect x="64" y="48" width="8" height="8" fill="#4c7028"/>
+  <rect x="88" y="48" width="8" height="8" fill="#4a6e27"/>
+  <rect x="0" y="56" width="8" height="8" fill="#4b7028"/>
+  <rect x="24" y="56" width="8" height="8" fill="#4b7028"/>
+  <rect x="48" y="56" width="8" height="8" fill="#4b7028"/>
+  <rect x="72" y="56" width="8" height="8" fill="#4b7028"/>
+  <rect x="8" y="64" width="8" height="8" fill="#3f6124"/>
+  <rect x="32" y="64" width="8" height="8" fill="#3f6124"/>
+  <rect x="56" y="64" width="8" height="8" fill="#3f6124"/>
+  <rect x="80" y="64" width="8" height="8" fill="#3f6124"/>
 </svg>
