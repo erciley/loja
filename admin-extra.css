@@ -12,3 +12,4 @@
 .image-help{display:block;color:#858294;font-size:9px;line-height:1.5;margin:-5px 0 10px}
 .banner-row-footer>div:last-child{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:760px){.collection-layout{grid-template-columns:1fr}.collection-row{align-items:flex-start;flex-direction:column}.collection-row .row-actions{width:100%}.banner-row-footer>div:last-child{justify-content:flex-start}}
+.banner-preview-mobile{display:block;width:min(100%,260px);height:auto;max-height:none;aspect-ratio:4 / 5;object-fit:cover;background:transparent}
