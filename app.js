@@ -1,5 +1,16 @@
 import { products as starterProducts } from "./products.js";
 
+function applyTimeOfDayTheme() {
+  const hour = new Date().getHours();
+  const theme = hour >= 6 && hour < 18 ? "day" : "night";
+  document.documentElement.dataset.skyTheme = theme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = theme === "day" ? "#9bb7df" : "#172344";
+}
+
+applyTimeOfDayTheme();
+window.setInterval(applyTimeOfDayTheme, 60_000);
+
 const supabaseSdkUrl = "https://esm.sh/@supabase/supabase-js@2";
 let supabase = null;
 let session = null;
@@ -64,7 +75,7 @@ function productCard(product) {
   const productHref = `/produto/${encodeURIComponent(product.id)}`;
   const condition = product.catalogSection === "avulsas" && product.condition ? `<small class="product-condition">Condição declarada: ${safeText(product.condition)}</small>` : "";
   const language = ({ ja: "🇯🇵", pt: "🇧🇷", zh: "🇨🇳" })[product.language] || "";
-  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}${language ? ` <span class="product-language-flag" aria-label="Idioma do item">${language}</span>` : ""}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
+  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="brilho-holo" aria-hidden="true"></span><span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}${language ? ` <span class="product-language-flag" aria-label="Idioma do item">${language}</span>` : ""}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
 }
 function renderProducts() {
   const query = `${searchInput.value} ${document.querySelector("#catalogSearchInput").value}`.trim().toLocaleLowerCase("pt-BR");

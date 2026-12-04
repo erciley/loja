@@ -446,3 +446,72 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .pokemon-lampent{width:92px}
 .pokemon-chandelure{width:166px;filter:drop-shadow(0 0 3px #829cff28)}
 @media(max-width:680px){.pokemon-litwick{width:44px}.pokemon-lampent{width:66px}.pokemon-chandelure{width:122px}}
+
+/* Céu automático: claro das 06h às 18h, escuro no restante do dia. */
+:root[data-sky-theme="day"]{color-scheme:light;--cloud-pixel:#f7f8ff}
+:root[data-sky-theme="night"]{color-scheme:dark}
+:root[data-sky-theme="day"] .sky-backdrop{background:linear-gradient(180deg,#9bb7df 0%,#b8bce0 31%,#d3b5d4 56%,#efb6b8 76%,#ffd1ae 100%)}
+:root[data-sky-theme="day"] .sky-backdrop:before{opacity:0}
+:root[data-sky-theme="day"] .pixel-cloud{background:#f7f8ff;filter:brightness(1.12) saturate(.48)}
+:root[data-sky-theme="day"] .cloud-a{opacity:.78}
+:root[data-sky-theme="day"] .cloud-b{opacity:.52}
+:root[data-sky-theme="day"] .cloud-c{opacity:.13}
+:root[data-sky-theme="day"] .cloud-d{opacity:.66}
+:root[data-sky-theme="day"] .cloud-e{opacity:.39}
+:root[data-sky-theme="day"] .cloud-f{opacity:.84}
+:root[data-sky-theme="day"] .cloud-g{opacity:.09}
+:root[data-sky-theme="day"] .cloud-h{opacity:.57}
+:root[data-sky-theme="day"] .cloud-i{opacity:.31}
+:root[data-sky-theme="day"] .cloud-j{opacity:.12}
+:root[data-sky-theme="day"] body{color:#304663}
+:root[data-sky-theme="day"] .shop-header{color:#243b5c}
+:root[data-sky-theme="day"] .header-links a,
+:root[data-sky-theme="day"] .account-link{color:#243b5c}
+:root[data-sky-theme="day"] .header-links a:hover,
+:root[data-sky-theme="day"] .account-link:hover{color:#8d4d91}
+:root[data-sky-theme="day"] .catalog-breadcrumb{color:#405878}
+:root[data-sky-theme="day"] .catalog-breadcrumb a{color:#243b5c}
+:root[data-sky-theme="day"] .catalog-section .result-count{color:#243b5c}
+:root[data-sky-theme="day"] .section-heading h2,
+:root[data-sky-theme="day"] .showcase-heading{color:#243b5c}
+:root[data-sky-theme="day"] .showcase-heading p{color:#526a89}
+:root[data-sky-theme="day"] .product-detail-page{color:#243b5c}
+:root[data-sky-theme="day"] .detail-breadcrumb{color:#526a89}
+:root[data-sky-theme="day"] .detail-breadcrumb a{color:#243b5c}
+:root[data-sky-theme="day"] .detail-category{color:#8d4d91}
+:root[data-sky-theme="day"] .detail-price{color:#243b5c}
+:root[data-sky-theme="day"] .detail-installments,
+:root[data-sky-theme="day"] .detail-shipping-note,
+:root[data-sky-theme="day"] .detail-description{color:#405878}
+:root[data-sky-theme="day"] .detail-buy-row label{color:#304663}
+
+/* Banner mantém a proporção da arte enviada (2102 × 703, aproximadamente 3:1) em todas as telas. */
+.promo-carousel{width:min(1104px,calc(100% - 40px));height:auto;min-height:0;aspect-ratio:2102 / 703}
+.promo-image-link,.promo-image-slide img{width:100%;height:100%}
+.promo-image-slide img{object-fit:contain;object-position:center}
+@media(max-width:640px){.promo-carousel{width:calc(100% - 20px);height:auto;min-height:0;aspect-ratio:2102 / 703}}
+
+/* Contraste no carrinho claro e nos filtros escuros do catálogo. */
+.cart-drawer{color:#263452}
+.drawer-header h2,.cart-line-info strong,.cart-line-info .line-price,.line-price,.subtotal-row,.subtotal-row strong{color:#263452}
+.drawer-header h2 span{color:#626a7a}
+.cart-line-info small,.cart-empty p,.drawer-footer>p,.checkout-note{color:#626a7a}
+.quantity-control span{color:#263452}
+.shipping-results>p,.shipping-option small{color:#626a7a}
+.catalog-sidebar .filter-chip:not(.is-active){color:#fff}
+
+/* Quatro nuvens maiores para dar mais presença ao céu sem aumentar a quantidade. */
+.cloud-a{transform:scale(1.32)}
+.cloud-b{transform:scale(1.12)}
+.cloud-f{transform:scale(1.27)}
+.cloud-h{transform:scale(1.16)}
+
+/* Sombra constante, zoom discreto e reflexo diagonal em todos os cards de produto. */
+.product-card{position:relative;z-index:0;box-shadow:0 4px 12px #101a3326;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.product-card:hover,.product-card:focus-within{z-index:4;transform:translateY(-2px) scale(1.02);box-shadow:0 15px 30px #101a3345;border-color:#cfc7e1}
+.product-card .product-photo{transition:transform .35s ease}
+.product-card:hover .product-photo,.product-card:focus-within .product-photo{transform:scale(1.04)}
+.brilho-holo{position:absolute;z-index:2;top:-22%;bottom:-22%;left:-42%;width:28%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent 0%,#ffffff15 22%,#ffffffa8 49%,#ffffff24 75%,transparent 100%);opacity:0;pointer-events:none}
+.product-card:hover .brilho-holo,.product-card:focus-within .brilho-holo{animation:product-shine .9s ease-out}
+@keyframes product-shine{0%{left:-42%;opacity:0}16%{opacity:.9}100%{left:125%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.product-card,.product-photo{transition:none!important}.product-card:hover,.product-card:focus-within{transform:none}.brilho-holo{display:none!important}}

@@ -57,14 +57,14 @@
       </section>
 
       <section class="panel-section banner-section">
-        <div class="section-title"><div><span class="eyebrow">DESTAQUES DA PÁGINA INICIAL</span><h2>Banners</h2><p>Envie uma imagem horizontal; o site mantém a proporção da arte.</p></div></div>
+        <div class="section-title"><div><span class="eyebrow">DESTAQUES DA PÁGINA INICIAL</span><h2>Banners</h2><p>O padrão é 2102 × 703 px (proporção 3:1); no celular o banner mantém essa proporção.</p></div></div>
         <div class="banner-layout"><div id="bannerList" class="banner-list"><div class="loading-card">Carregando banners…</div></div>
           <form id="bannerForm" class="editor-card">
             <h3>Adicionar banner</h3>
             <input name="bannerId" type="hidden" />
             <label>Título interno<input name="title" maxlength="120" required placeholder="Ex.: Nova coleção" /></label>
             <label>Descrição da imagem<input name="altText" maxlength="250" placeholder="O que aparece na arte" /></label>
-            <label>Imagem do banner<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /></label>
+            <label>Imagem do banner<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /><small>Para preencher o banner como no site, use uma imagem horizontal de 2102 × 703 px.</small></label>
             <img id="bannerPreview" class="image-preview banner-preview" alt="Prévia do banner" hidden />
             <label>Link ao clicar<input name="linkUrl" value="/catalogo" placeholder="/catalogo ou endereço https://..." /></label>
             <label>Abrir coleção ao clicar<select name="collectionId"><option value="">Sem coleção (usar link acima)</option></select><small>O banner abrirá o catálogo já filtrado pela coleção escolhida.</small></label>
