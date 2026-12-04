@@ -633,8 +633,9 @@ app.post("/api/webhooks/infinitepay", async (req, res) => {
   }
 });
 
+app.get("/admin", (_req, res) => res.sendFile(path.join(here, "admin.html")));
 app.get("/catalogo", (_req, res) => res.sendFile(path.join(here, "index.html")));
 app.get("/produto/:id", (req, res, next) => /^[a-z0-9][a-z0-9-]{1,79}$/i.test(req.params.id) ? res.sendFile(path.join(here, "index.html")) : next());
-const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"], ["/akari-cards-logo.png", "akari-cards-logo.png"], ["/pokemon-litwick.svg", "pokemon-litwick.svg"], ["/pokemon-lampent.svg", "pokemon-lampent.svg"], ["/pokemon-chandelure.svg", "pokemon-chandelure.svg"]]);
+const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"], ["/akari-cards-logo.png", "akari-cards-logo.png"], ["/litwick-pixel.png", "litwick-pixel.png"], ["/lampent-pixel.png", "lampent-pixel.png"], ["/chandelure-pixel.png", "chandelure-pixel.png"]]);
 for (const [route, file] of publicFiles) app.get(route, (_req, res) => res.sendFile(path.join(here, file)));
 app.listen(port, () => console.log(`Loja disponível em http://localhost:${port}`));

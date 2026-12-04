@@ -437,3 +437,12 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
   .pokemon-chandelure{top:79%;width:78px;animation-duration:58s}
 }
 @media(prefers-reduced-motion:reduce){.pixel-pokemon{animation:none!important}}
+
+/* Nuvens maiores, claras e em blocos largos, mantendo os dez elementos existentes. */
+.pixel-cloud{width:22px;height:22px;background:#c8d7f2;opacity:.78;box-shadow:44px -44px #c8d7f2,66px -44px #c8d7f2,88px -44px #c8d7f2,22px -22px #c8d7f2,44px -22px #c8d7f2,66px -22px #c8d7f2,88px -22px #c8d7f2,110px -22px #c8d7f2,0 0 #c8d7f2,22px 0 #c8d7f2,44px 0 #c8d7f2,66px 0 #c8d7f2,88px 0 #c8d7f2,110px 0 #c8d7f2,132px 0 #c8d7f2,154px 0 #c8d7f2}
+.cloud-a{transform:scale(1);opacity:.78}.cloud-b{transform:scale(.75);opacity:.72}.cloud-c{transform:scale(.62);opacity:.72}.cloud-d{transform:scale(.52);opacity:.72}.cloud-e{transform:scale(.55);opacity:.72}.cloud-f{transform:scale(.82);opacity:.72}.cloud-g{transform:scale(.58);opacity:.72}.cloud-h{transform:scale(.72);opacity:.72}.cloud-i{transform:scale(.58);opacity:.72}.cloud-j{transform:scale(.46);opacity:.72}
+.pixel-pokemon{opacity:.5;filter:drop-shadow(0 0 5px #829cff44)}
+.pokemon-litwick{width:62px}
+.pokemon-lampent{width:92px}
+.pokemon-chandelure{width:166px;filter:drop-shadow(0 0 3px #829cff28)}
+@media(max-width:680px){.pokemon-litwick{width:44px}.pokemon-lampent{width:66px}.pokemon-chandelure{width:122px}}
