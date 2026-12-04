@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 76" fill="none">
+  <g stroke="#ad82ca" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" opacity=".78">
+    <path d="M-8 56c24-19 47-18 69-7s38 8 61-8 47-15 68-2 35 12 58-4"/>
+    <path d="M47 48 39 30m44 14 9-20m33 10 3-18m32 17 12-16m20 23 14-17"/>
+  </g>
+  <g fill="#f4b8e6" stroke="#9a70bd" stroke-width="1.4">
+    <ellipse cx="39" cy="22" rx="5" ry="9"/>
+    <ellipse cx="31" cy="28" rx="5" ry="9" transform="rotate(-72 31 28)"/>
+    <ellipse cx="35" cy="37" rx="5" ry="9" transform="rotate(-144 35 37)"/>
+    <ellipse cx="45" cy="37" rx="5" ry="9" transform="rotate(144 45 37)"/>
+    <ellipse cx="49" cy="28" rx="5" ry="9" transform="rotate(72 49 28)"/>
+    <ellipse cx="91" cy="17" rx="4.5" ry="8" fill="#e6c4fa"/>
+    <ellipse cx="84" cy="23" rx="4.5" ry="8" transform="rotate(-72 84 23)" fill="#e6c4fa"/>
+    <ellipse cx="87" cy="31" rx="4.5" ry="8" transform="rotate(-144 87 31)" fill="#e6c4fa"/>
+    <ellipse cx="96" cy="31" rx="4.5" ry="8" transform="rotate(144 96 31)" fill="#e6c4fa"/>
+    <ellipse cx="99" cy="23" rx="4.5" ry="8" transform="rotate(72 99 23)" fill="#e6c4fa"/>
+    <ellipse cx="178" cy="19" rx="5" ry="9"/>
+    <ellipse cx="170" cy="25" rx="5" ry="9" transform="rotate(-72 170 25)"/>
+    <ellipse cx="174" cy="34" rx="5" ry="9" transform="rotate(-144 174 34)"/>
+    <ellipse cx="184" cy="34" rx="5" ry="9" transform="rotate(144 184 34)"/>
+    <ellipse cx="188" cy="25" rx="5" ry="9" transform="rotate(72 188 25)"/>
+    <ellipse cx="223" cy="13" rx="4" ry="7" fill="#e6c4fa"/>
+    <ellipse cx="217" cy="18" rx="4" ry="7" transform="rotate(-72 217 18)" fill="#e6c4fa"/>
+    <ellipse cx="220" cy="25" rx="4" ry="7" transform="rotate(-144 220 25)" fill="#e6c4fa"/>
+    <ellipse cx="228" cy="25" rx="4" ry="7" transform="rotate(144 228 25)" fill="#e6c4fa"/>
+    <ellipse cx="231" cy="18" rx="4" ry="7" transform="rotate(72 231 18)" fill="#e6c4fa"/>
+  </g>
+  <g fill="#f3d47b">
+    <circle cx="40" cy="29" r="3.2"/>
+    <circle cx="91" cy="24" r="2.8"/>
+    <circle cx="179" cy="26" r="3.2"/>
+    <circle cx="224" cy="19" r="2.6"/>
+  </g>
+  <g fill="#d78fc5" opacity=".86">
+    <path d="M16 39c5-6 10-6 14 0-4 5-9 5-14 0Z"/>
+    <path d="M116 55c5-6 10-6 14 0-4 5-9 5-14 0Z"/>
+    <path d="M202 51c5-6 10-6 14 0-4 5-9 5-14 0Z"/>
+  </g>
+</svg>
