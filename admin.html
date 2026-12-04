@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#172344" />
+  <title>Painel da Akari Cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="admin-brand" href="/" aria-label="Voltar para a loja"><span class="brand-star">✦</span><span><b>AKARI CARDS</b><small>Painel da loja</small></span></a>
+      <div class="admin-header-actions"><a class="store-link" href="/">Ver loja ↗</a><button id="signOut" class="quiet-button" type="button" hidden>Sair</button></div>
+    </header>
+
+    <section id="loginView" class="login-view" hidden>
+      <div class="login-card">
+        <span class="eyebrow">ÁREA DA LOJA</span>
+        <h1>Entre no painel</h1>
+        <p>Use a mesma conta cadastrada na loja. Só o e-mail autorizado pela Akari Cards pode continuar.</p>
+        <form id="loginForm" class="form-stack">
+          <label>E-mail<input name="email" type="email" autocomplete="username" required /></label>
+          <label>Senha<input name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="primary-button" type="submit">Entrar no painel <span>→</span></button>
+        </form>
+        <p id="loginMessage" class="notice" role="status"></p>
+        <a class="back-link" href="/">← Voltar para a loja</a>
+      </div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="welcome-row"><div><span class="eyebrow">AKARI CARDS · ADMINISTRAÇÃO</span><h1>Seu painel da loja</h1><p>Atualize produtos, quantidades e banners que aparecem no site.</p></div><span id="adminBadge" class="admin-badge">Conta autorizada</span></div>
+      <div id="notice" class="notice" role="status"></div>
+
+      <section class="panel-section">
+        <div class="section-title"><div><span class="eyebrow">CATÁLOGO</span><h2>Produtos e estoque</h2><p>Quantidade vazia significa que o estoque ainda não está sendo controlado.</p></div><button id="newProduct" class="primary-button" type="button">＋ Novo produto</button></div>
+        <div id="productList" class="product-list"><div class="loading-card">Carregando produtos…</div></div>
+      </section>
+
+      <section class="panel-section collection-section">
+        <div class="section-title"><div><span class="eyebrow">VITRINES DA LOJA</span><h2>Coleções</h2><p>Crie agrupamentos como “Reino Delta” e atribua produtos e banners a eles.</p></div></div>
+        <div class="collection-layout"><div id="collectionList" class="collection-list"><div class="loading-card">Carregando coleções…</div></div>
+          <form id="collectionForm" class="editor-card">
+            <h3 id="collectionFormTitle">Criar coleção</h3><input name="collectionId" type="hidden" />
+            <label>Nome da coleção<input name="name" maxlength="120" required placeholder="Ex.: Reino Delta" /></label>
+            <label>Endereço curto<input name="slug" maxlength="70" required placeholder="Ex.: reino-delta" /><small>Gerado pelo nome e usado no endereço da página.</small></label>
+            <label>Descrição<textarea name="description" maxlength="500" rows="3" placeholder="Uma frase sobre esta coleção"></textarea></label>
+            <label class="check-label"><input name="active" type="checkbox" checked /> Mostrar na loja e nas opções de banner</label>
+            <div class="editor-actions"><button id="cancelCollectionEdit" class="secondary-button" type="button" hidden>Cancelar edição</button><button class="primary-button" type="submit">Salvar coleção <span>→</span></button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel-section banner-section">
+        <div class="section-title"><div><span class="eyebrow">DESTAQUES DA PÁGINA INICIAL</span><h2>Banners</h2><p>Envie uma imagem horizontal; o site mantém a proporção da arte.</p></div></div>
+        <div class="banner-layout"><div id="bannerList" class="banner-list"><div class="loading-card">Carregando banners…</div></div>
+          <form id="bannerForm" class="editor-card">
+            <h3>Adicionar banner</h3>
+            <input name="bannerId" type="hidden" />
+            <label>Título interno<input name="title" maxlength="120" required placeholder="Ex.: Nova coleção" /></label>
+            <label>Descrição da imagem<input name="altText" maxlength="250" placeholder="O que aparece na arte" /></label>
+            <label>Imagem do banner<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /></label>
+            <img id="bannerPreview" class="image-preview banner-preview" alt="Prévia do banner" hidden />
+            <label>Link ao clicar<input name="linkUrl" value="#catalogo" placeholder="#catalogo ou endereço https://..." /></label>
+            <label>Abrir coleção ao clicar<select name="collectionId"><option value="">Sem coleção (usar link acima)</option></select></label>
+            <label class="check-label"><input name="active" type="checkbox" checked /> Mostrar na página inicial</label>
+            <div class="editor-actions"><button id="cancelBannerEdit" class="secondary-button" type="button" hidden>Cancelar edição</button><button class="primary-button" type="submit">Adicionar banner <span>→</span></button></div>
+          </form>
+        </div>
+      </section>
+      <footer class="admin-footer">As imagens ficam armazenadas no Supabase da sua loja.</footer>
+    </section>
+  </main>
+
+  <dialog id="productDialog" class="product-dialog">
+    <form id="productForm" class="editor-card product-editor">
+      <button id="closeProduct" class="close-button" type="button" aria-label="Fechar">×</button>
+      <span class="eyebrow">CATÁLOGO</span><h2 id="productFormTitle">Novo produto</h2><p>Preencha as medidas e o peso usados no cálculo do frete.</p>
+      <div class="form-grid">
+        <label>Nome do produto<input name="name" required maxlength="120" /></label>
+        <label>Identificador curto<input name="id" required pattern="[a-z0-9][a-z0-9-]{1,79}" placeholder="ex: booster-novo" /><small>Use letras minúsculas, números e hífens.</small></label>
+        <label>Categoria<select name="category" required><option value="booster">Boosters e combos</option><option value="kit">Kits e caixas</option><option value="protecao">Proteção</option><option value="organizacao">Organização</option></select></label>
+        <label>Nome da categoria<input name="categoryLabel" required placeholder="Ex.: Booster avulso" /></label>
+        <label>Catálogo principal<select name="catalogSection"><option value="produtos">Produtos lacrados e pronta-entrega</option><option value="avulsas">Cartas avulsas</option><option value="protecao">Proteja suas cartas</option></select></label>
+        <label>Coleção<select name="collectionId"><option value="">Sem coleção</option></select></label>
+        <label>Condição da carta<select name="condition"><option value="">Não se aplica</option><option value="NM">NM · Nova / quase perfeita</option><option value="LP">LP · Leves sinais de uso</option><option value="MP">MP · Sinais moderados</option><option value="HP">HP · Bastante usada</option><option value="DMG">DMG · Danificada</option></select></label>
+        <label>Preço (R$)<input name="price" type="number" min="0" step="0.01" required /></label>
+        <label>Quantidade em estoque<input name="stock" type="number" min="0" step="1" placeholder="Deixe vazio se não controla estoque" /></label>
+        <label>Etiqueta<input name="tag" maxlength="50" placeholder="Ex.: Novidade" /></label>
+        <label>Estilo da etiqueta<select name="tagType"><option value="">Padrão</option><option value="new">Novidade</option><option value="save">Oferta</option></select></label>
+        <label>Peso (kg)<input name="weight" type="number" min="0.001" step="0.001" required /></label>
+        <label>Largura (cm)<input name="width" type="number" min="1" step="1" required /></label>
+        <label>Altura (cm)<input name="height" type="number" min="1" step="1" required /></label>
+        <label>Comprimento (cm)<input name="length" type="number" min="1" step="1" required /></label>
+      </div>
+      <label>Descrição do produto<textarea name="description" maxlength="1500" rows="4" placeholder="Descreva o produto que aparecerá na página individual do item."></textarea></label>
+      <label>Foto do produto<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /></label>
+      <small class="image-help">Para cartas avulsas de maior valor, envie a foto da unidade exata que será enviada.</small>
+      <img id="productPreview" class="image-preview product-preview" alt="Prévia do produto" hidden />
+      <label class="check-label"><input name="isNew" type="checkbox" /> Mostrar também em “Novidades” na página inicial</label>
+      <label class="check-label"><input name="active" type="checkbox" checked /> Visível na loja</label>
+      <div class="editor-actions"><button id="cancelProduct" class="secondary-button" type="button">Cancelar</button><button class="primary-button" type="submit">Salvar produto <span>→</span></button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

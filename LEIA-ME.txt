@@ -30,6 +30,14 @@ SUPABASE (cadastro, perfil e pedidos)
 3. No arquivo .env, preencha SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY e SUPABASE_SERVICE_ROLE_KEY.
 4. Configure a confirmação de e-mail e a URL de retorno do projeto para o domínio da loja.
 
+PAINEL DA LOJA (produtos, estoque e banners)
+1. No SQL Editor do Supabase, execute também supabase/admin-panel.sql. Isso cria as tabelas do catálogo e o espaço seguro para imagens.
+2. No .env, confira STORE_ADMIN_EMAIL=ercileyjr@gmail.com. O servidor libera o painel somente para esse endereço.
+3. Feche e abra novamente INICIAR-LOJA.bat para carregar a configuração.
+4. Acesse http://localhost:8787/admin.html e entre usando a conta de cliente desse mesmo e-mail.
+5. No painel, use “Novo produto” para cadastrar preço, quantidade, peso, medidas e imagem. Altere quantidade diretamente na lista. Use a seção “Banners” para adicionar, esconder ou remover banners.
+6. Os produtos de exemplo começam sem uma quantidade cadastrada; preencha o estoque real antes de vender. Quando uma quantidade é definida, a loja impede adicionar mais que o disponível e valida de novo ao calcular o frete e iniciar o pagamento. Depois de um pedido pago, ajuste a quantidade no painel conforme os itens enviados.
+
 MELHOR ENVIO (cotação)
 1. Crie um aplicativo na área de desenvolvedor do Melhor Envio.
 2. Cadastre como callback a URL definida em ME_REDIRECT_URI. Em produção, ela deve ser https://SEU-DOMINIO/api/integrations/melhor-envio/callback.

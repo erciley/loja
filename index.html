@@ -26,9 +26,9 @@
         <span class="brand-copy"><strong>AKARI CARDS</strong><small>cartas & colecionáveis</small></span>
       </a>
       <nav class="header-links" aria-label="Navegação principal">
-        <a href="#catalogo">Produtos <span>⌄</span></a>
-        <a href="#catalogo" data-nav-filter="booster">Cartas</a>
-        <a href="#catalogo" data-nav-filter="kit">Coleções</a>
+        <a href="#catalogo" data-nav-section="produtos">Produtos <span>⌄</span></a>
+        <a href="#catalogo" data-nav-section="avulsas">Cartas</a>
+        <a href="#catalogo" data-nav-section="todos">Coleções</a>
       </nav>
       <label class="search-box" for="searchInput">
         <input id="searchInput" type="search" placeholder="Buscar na loja" autocomplete="off" />
@@ -59,15 +59,27 @@
             <div class="promo-copy"><span class="promo-kicker">ESCOLHA DO MOMENTO</span><h1>Seu próximo grande<br /><em>achado está por aqui.</em></h1><p>Combos para abrir, trocar e compartilhar.</p><a href="#catalogo" class="promo-cta">VER OS DESTAQUES</a><span class="promo-caption">Combos · Kits · Novidades</span></div>
             <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>AKARI CARDS</small><b>✹</b><strong>ESTRELA<br />CADENTE</strong><i>COMBO 03</i></div><div class="promo-box box-wide"><small>ABRA UMA NOVA HISTÓRIA</small><b>✦</b><strong>KIT DESCOBERTA</strong></div><div class="promo-pack pack-left"><b>✦</b><span>COMBO</span></div><div class="promo-pack pack-right"><b>◈</b><span>COMBO</span></div></div>
           </article>
-          <article class="promo-slide promo-image-slide">
-            <a class="promo-image-link" href="#catalogo" aria-label="Ver os produtos Reino Delta">
-              <img src="banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards." />
-            </a>
-          </article>
         </div>
         <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior">‹</button>
         <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner">›</button>
-        <div class="carousel-controls"><div class="slide-dots" id="slideDots" aria-label="Escolher banner"><button class="is-active" type="button" aria-label="Banner 1"></button><button type="button" aria-label="Banner 2"></button><button type="button" aria-label="Banner 3"></button><button type="button" aria-label="Banner Reino Delta"></button></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
+        <div class="carousel-controls"><div class="slide-dots" id="slideDots" aria-label="Escolher banner"><button class="is-active" type="button" aria-label="Banner 1"></button><button type="button" aria-label="Banner 2"></button><button type="button" aria-label="Banner 3"></button></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
+      </section>
+
+      <section class="product-detail-page" id="productDetailPage" hidden aria-labelledby="detailName">
+        <nav class="detail-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><a id="detailCollectionLink" href="/">Catálogo</a><span>›</span><span id="detailBreadcrumbName"></span></nav>
+        <div class="product-detail-layout">
+          <div class="detail-media" id="detailMedia" aria-label="Imagem do produto"></div>
+          <article class="detail-info">
+            <span class="detail-category" id="detailCategory"></span>
+            <h1 id="detailName"></h1>
+            <div class="detail-price" id="detailPrice"></div>
+            <p class="detail-installments">Em até 3x no cartão. Frete calculado na sacola.</p>
+            <p class="detail-description" id="detailDescription"></p>
+            <p class="detail-availability" id="detailAvailability"></p>
+            <div class="detail-buy-row"><label>Quantidade<input id="detailQuantity" type="number" min="1" value="1" /></label><button class="button button-light detail-add-button" id="detailAdd" type="button">Adicionar à sacola <span aria-hidden="true">＋</span></button></div>
+            <p class="detail-shipping-note">Para consultar o valor e o prazo de entrega, adicione o item à sacola e informe o CEP.</p>
+          </article>
+        </div>
       </section>
 
       <section class="benefits" aria-label="Vantagens da loja">
@@ -77,21 +89,40 @@
         <div class="benefit"><span class="benefit-icon">♡</span><span><strong>Atendimento próximo</strong></span></div>
       </section>
 
+      <section class="home-showcases" id="vitrines" aria-label="Vitrines do catálogo">
+        <section class="home-showcase" data-home-section="novidades">
+          <div class="showcase-heading"><div><h2>Novidades</h2><p>Acabou de chegar na loja.</p></div><a href="#catalogo" data-nav-section="novidades">Ver todos ›</a></div>
+          <div class="showcase-grid" id="homeNovidades"></div>
+        </section>
+        <section class="home-showcase" data-home-section="avulsas">
+          <div class="showcase-heading"><div><h2>Cartas avulsas</h2><p>Cada carta com a condição declarada — e, nas mais caras, a foto da unidade que vai para você.</p></div><a href="#catalogo" data-nav-section="avulsas">Ver todas ›</a></div>
+          <div class="showcase-grid" id="homeAvulsas"></div>
+        </section>
+        <section class="home-showcase" data-home-section="protecao">
+          <div class="showcase-heading"><div><h2>Proteja suas cartas</h2><p>Sleeves, toploaders, cases e pastas para guardar a coleção.</p></div><a href="#catalogo" data-nav-section="protecao">Ver todos ›</a></div>
+          <div class="showcase-grid" id="homeProtecao"></div>
+        </section>
+        <section class="home-showcase" data-home-section="explorar">
+          <div class="showcase-heading"><div><h2>Mais para explorar</h2><p>Pronta-entrega, todos lacrados.</p></div><a href="#catalogo" data-nav-section="produtos">Ver catálogo ›</a></div>
+          <div class="showcase-grid" id="homeExplorar"></div>
+        </section>
+      </section>
+
       <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle">
         <div class="section-heading">
-          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Um achado para cada coleção<span class="heading-period">.</span></h2><p>Peças especiais, kits e acessórios para deixar a coleção com a sua cara.</p></div>
+          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo da Akari Cards<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
           <span class="result-count" id="resultCount"></span>
         </div>
         <div class="catalog-toolbar">
           <div class="filter-list" role="group" aria-label="Filtrar produtos">
             <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Tudo</button>
-            <button class="filter-chip" type="button" data-filter="booster" aria-pressed="false">Boosters</button>
-            <button class="filter-chip" type="button" data-filter="kit" aria-pressed="false">Kits e caixas</button>
-            <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Proteção</button>
-            <button class="filter-chip" type="button" data-filter="organizacao" aria-pressed="false">Organização</button>
+            <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Produtos lacrados</button>
+            <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
+            <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
           </div>
           <button class="sort-button" id="sortButton" type="button" aria-label="Alternar ordenação">Destaques <span aria-hidden="true">⌄</span></button>
         </div>
+        <div class="collection-filter-list" id="collectionFilters" hidden role="group" aria-label="Filtrar por coleção"></div>
         <div class="product-grid" id="productGrid" aria-live="polite"></div>
         <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente outro termo ou escolha uma categoria diferente.</p><button class="text-link" id="clearFilters" type="button">Limpar busca e filtros →</button></div>
       </section>

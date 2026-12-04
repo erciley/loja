@@ -9,10 +9,9 @@ import { products } from "./products.js";
 const app = express();
 const port = Number(process.env.PORT || 8787);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const orderProductById = new Map(products.map(product => [product.id, product]));
 const authStates = new Map();
 
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "10mb" }));
 
 function getAdmin() {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
@@ -45,6 +44,108 @@ function requireUser(handler) {
       return res.status(500).json({ error: error.message || "Não foi possível validar sua conta." });
     }
   };
+}
+
+function requireAdmin(handler) {
+  return requireUser(async (req, res) => {
+    const allowedEmails = String(process.env.STORE_ADMIN_EMAIL || "").split(",").map(email => email.trim().toLowerCase()).filter(Boolean);
+    if (!allowedEmails.length) return res.status(503).json({ error: "O e-mail de acesso ao painel ainda não foi configurado no servidor." });
+    if (!allowedEmails.includes(String(req.user.email || "").toLowerCase())) return res.status(403).json({ error: "Esta conta não tem acesso ao painel da loja." });
+    return handler(req, res);
+  });
+}
+
+function formatProduct(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description || "",
+    category: row.category,
+    categoryLabel: row.category_label,
+    catalogSection: row.catalog_section || "produtos",
+    condition: row.condition || "",
+    isNew: Boolean(row.is_new),
+    price: Number(row.price),
+    tag: row.tag || "",
+    tagType: row.tag_type || "",
+    mark: row.mark || "✦",
+    art: Array.isArray(row.art) && row.art.length === 2 ? row.art : ["#b4a7f3", "#6b5bbb"],
+    shipping: row.shipping || { width: 11, height: 17, length: 3, weight: 0.08 },
+    stock: row.stock === null || row.stock === undefined ? null : Number(row.stock),
+    imageUrl: row.image_url || "",
+    collectionId: row.collection_id || "",
+    active: row.is_active !== false
+  };
+}
+
+function missingPanelTable(error) {
+  return error?.code === "42P01" || error?.code === "PGRST205" || error?.message?.includes("Could not find the table");
+}
+
+function formatCollection(row) {
+  return { id: row.id, name: row.name, slug: row.slug, description: row.description || "", active: row.is_active !== false, sortOrder: Number(row.sort_order) || 0 };
+}
+
+async function getStoreProducts() {
+  const { data, error } = await getAdmin().from("store_products").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+  if (error) {
+    if (missingPanelTable(error)) return products.map(product => ({ ...product, stock: null, imageUrl: "", collectionId: "", active: true }));
+    throw new Error(`Não consegui carregar os produtos: ${error.message}`);
+  }
+  return (data || []).map(formatProduct);
+}
+
+const fallbackBanners = [{ id: "reinado-delta", title: "Reino Delta", altText: "Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards.", imageUrl: "/banner-reinado-delta.png", linkUrl: "#catalogo" }];
+
+async function getStoreBanners() {
+  const admin = getAdmin();
+  const { data, error } = await admin.from("store_banners").select("id,title,alt_text,image_url,link_url,collection_id").eq("is_active", true).order("sort_order", { ascending: true });
+  if (error) {
+    if (missingPanelTable(error)) return fallbackBanners;
+    throw new Error(`Não consegui carregar os banners: ${error.message}`);
+  }
+  const collectionIds = [...new Set((data || []).map(row => row.collection_id).filter(Boolean))];
+  let collectionById = new Map();
+  if (collectionIds.length) {
+    const { data: collectionRows, error: collectionError } = await admin.from("store_collections").select("id,slug").in("id", collectionIds);
+    if (collectionError) throw new Error(`Não consegui carregar a coleção dos banners: ${collectionError.message}`);
+    collectionById = new Map((collectionRows || []).map(row => [row.id, row.slug]));
+  }
+  return (data || []).map(row => ({ id: row.id, title: row.title, altText: row.alt_text, imageUrl: row.image_url, linkUrl: row.link_url || "#catalogo", collectionId: row.collection_id || "", collectionSlug: collectionById.get(row.collection_id) || "" }));
+}
+
+function cleanProductInput(body = {}) {
+  const id = String(body.id || "").trim().toLowerCase();
+  const name = String(body.name || "").trim();
+  const category = String(body.category || "").trim();
+  const categoryLabel = String(body.categoryLabel || "").trim();
+  const catalogSection = String(body.catalogSection || "produtos").trim();
+  const condition = String(body.condition || "").trim().toUpperCase();
+  const isNew = Boolean(body.isNew);
+  const price = Number(body.price);
+  const stock = body.stock === "" || body.stock === null || body.stock === undefined ? null : Number(body.stock);
+  const collectionId = String(body.collectionId || "").trim();
+  const shipping = body.shipping || {};
+  const art = Array.isArray(body.art) ? body.art.slice(0, 2).map(color => /^#[0-9a-f]{6}$/i.test(String(color)) ? String(color) : "#7564d9") : ["#b4a7f3", "#6b5bbb"];
+  if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(id)) throw new Error("Use um identificador com letras minúsculas, números e hífens.");
+  if (!name || !category || !categoryLabel || !Number.isFinite(price) || price < 0) throw new Error("Preencha nome, categoria e preço válido.");
+  if (!["produtos", "avulsas", "protecao"].includes(catalogSection)) throw new Error("Escolha uma das categorias do catálogo.");
+  if (condition && !["NM", "LP", "MP", "HP", "DMG"].includes(condition)) throw new Error("Escolha uma condição válida para a carta.");
+  if (catalogSection === "avulsas" && !condition) throw new Error("Informe a condição declarada da carta avulsa.");
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) throw new Error("O estoque precisa ser um número inteiro igual ou maior que zero.");
+  if (collectionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(collectionId)) throw new Error("Escolha uma coleção válida.");
+  const dimensions = { width: Number(shipping.width), height: Number(shipping.height), length: Number(shipping.length), weight: Number(shipping.weight) };
+  if (Object.values(dimensions).some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Preencha peso e dimensões de envio com valores maiores que zero.");
+  return { id, name, description: String(body.description || "").trim().slice(0, 1500), category, category_label: categoryLabel, catalog_section: catalogSection, condition, is_new: isNew, price, tag: String(body.tag || "").trim().slice(0, 50), tag_type: String(body.tagType || "").trim().slice(0, 20), mark: String(body.mark || "✦").slice(0, 8), art, shipping: dimensions, stock, image_url: String(body.imageUrl || "").trim().slice(0, 1000), collection_id: collectionId || null, is_active: body.active !== false };
+}
+
+function slugify(value) {
+  return String(value || "produto").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "produto";
+}
+
+function safeLink(value) {
+  const link = String(value || "#catalogo").trim().slice(0, 1000);
+  return link.startsWith("#") || (link.startsWith("/") && !link.startsWith("//")) || /^https?:\/\//i.test(link) ? link : "#catalogo";
 }
 
 function getMeBase() {
@@ -118,9 +219,191 @@ app.get("/api/config", async (_req, res) => {
     originCep: process.env.STORE_ORIGIN_CEP || "69048040",
     authReady: Boolean(process.env.SUPABASE_URL && (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY)),
     shippingReady: shippingConnected,
-    paymentReady: Boolean(process.env.INFINITEPAY_HANDLE && process.env.INFINITEPAY_API_KEY)
+    paymentReady: Boolean(process.env.INFINITEPAY_HANDLE && process.env.INFINITEPAY_API_KEY),
+    adminReady: Boolean(process.env.STORE_ADMIN_EMAIL)
   });
 });
+
+app.get("/api/products", async (_req, res) => {
+  try { res.json({ products: await getStoreProducts() }); }
+  catch (error) { res.status(503).json({ error: formatError(error) }); }
+});
+
+app.get("/api/banners", async (_req, res) => {
+  try { res.json({ banners: await getStoreBanners() }); }
+  catch (error) { res.status(503).json({ error: formatError(error) }); }
+});
+
+app.get("/api/collections", async (_req, res) => {
+  try {
+    const { data, error } = await getAdmin().from("store_collections").select("id,name,slug,description,is_active,sort_order").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+    if (error) {
+      if (missingPanelTable(error)) return res.json({ collections: [] });
+      throw error;
+    }
+    res.json({ collections: (data || []).map(formatCollection) });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+});
+
+app.get("/api/admin/session", requireAdmin(async (req, res) => {
+  res.json({ email: req.user.email, admin: true });
+}));
+
+app.get("/api/admin/collections", requireAdmin(async (_req, res) => {
+  try {
+    const admin = getAdmin();
+    const { data, error } = await admin.from("store_collections").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true });
+    if (error) throw new Error(missingPanelTable(error) ? "Execute supabase/admin-panel.sql no SQL Editor do Supabase para criar as coleções." : error.message);
+    const ids = (data || []).map(item => item.id);
+    const [productCount, bannerCount] = ids.length ? await Promise.all([
+      admin.from("store_products").select("collection_id").in("collection_id", ids),
+      admin.from("store_banners").select("collection_id").in("collection_id", ids)
+    ]) : [{ data: [] }, { data: [] }];
+    if (productCount.error || bannerCount.error) throw new Error(productCount.error?.message || bannerCount.error?.message);
+    const productsPerCollection = new Map();
+    const bannersPerCollection = new Map();
+    for (const product of productCount.data || []) if (product.collection_id) productsPerCollection.set(product.collection_id, (productsPerCollection.get(product.collection_id) || 0) + 1);
+    for (const banner of bannerCount.data || []) if (banner.collection_id) bannersPerCollection.set(banner.collection_id, (bannersPerCollection.get(banner.collection_id) || 0) + 1);
+    res.json({ collections: (data || []).map(item => ({ ...formatCollection(item), productCount: productsPerCollection.get(item.id) || 0, bannerCount: bannersPerCollection.get(item.id) || 0 })) });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
+
+app.post("/api/admin/collections", requireAdmin(async (req, res) => {
+  const name = String(req.body.name || "").trim().slice(0, 120);
+  const slug = slugify(req.body.slug || name);
+  const description = String(req.body.description || "").trim().slice(0, 500);
+  if (!name || !slug) return res.status(400).json({ error: "Informe o nome da coleção." });
+  const { data, error } = await getAdmin().from("store_collections").insert({ name, slug, description, is_active: req.body.active !== false, sort_order: Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0)) }).select("*").single();
+  if (error) return res.status(400).json({ error: missingPanelTable(error) ? "Execute supabase/admin-panel.sql no SQL Editor do Supabase para criar as coleções." : error.message.includes("duplicate key") ? "Já existe uma coleção com esse endereço curto." : formatError(error) });
+  res.status(201).json({ collection: formatCollection(data) });
+}));
+
+app.put("/api/admin/collections/:id", requireAdmin(async (req, res) => {
+  const name = req.body.name === undefined ? undefined : String(req.body.name).trim().slice(0, 120);
+  const patch = {};
+  if (name !== undefined) patch.name = name;
+  if (req.body.slug !== undefined) patch.slug = slugify(req.body.slug || name);
+  if (req.body.description !== undefined) patch.description = String(req.body.description).trim().slice(0, 500);
+  if (req.body.active !== undefined) patch.is_active = Boolean(req.body.active);
+  if (req.body.sortOrder !== undefined) patch.sort_order = Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0));
+  const { data, error } = await getAdmin().from("store_collections").update(patch).eq("id", req.params.id).select("*").maybeSingle();
+  if (error) return res.status(400).json({ error: error.message.includes("duplicate key") ? "Já existe uma coleção com esse endereço curto." : formatError(error) });
+  if (!data) return res.status(404).json({ error: "Coleção não encontrada." });
+  res.json({ collection: formatCollection(data) });
+}));
+
+app.delete("/api/admin/collections/:id", requireAdmin(async (req, res) => {
+  const { error } = await getAdmin().from("store_collections").delete().eq("id", req.params.id);
+  if (error) return res.status(503).json({ error: formatError(error) });
+  res.json({ ok: true });
+}));
+
+app.get("/api/admin/products", requireAdmin(async (_req, res) => {
+  try {
+    const { data, error } = await getAdmin().from("store_products").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true });
+    if (error) throw new Error(error.code === "42P01" || error.code === "PGRST205" ? "A tabela do painel ainda não foi criada. Execute o arquivo supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    res.json({ products: (data || []).map(formatProduct) });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
+
+app.post("/api/admin/products", requireAdmin(async (req, res) => {
+  try {
+    const product = cleanProductInput(req.body);
+    const { data, error } = await getAdmin().from("store_products").insert(product).select("*").single();
+    if (error) throw new Error(error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    res.status(201).json({ product: formatProduct(data) });
+  } catch (error) { res.status(400).json({ error: formatError(error) }); }
+}));
+
+app.put("/api/admin/products/:id", requireAdmin(async (req, res) => {
+  try {
+    const product = cleanProductInput({ ...req.body, id: req.params.id });
+    const { data, error } = await getAdmin().from("store_products").update(product).eq("id", product.id).select("*").maybeSingle();
+    if (error) throw new Error(error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    if (!data) return res.status(404).json({ error: "Produto não encontrado." });
+    res.json({ product: formatProduct(data) });
+  } catch (error) { res.status(400).json({ error: formatError(error) }); }
+}));
+
+app.delete("/api/admin/products/:id", requireAdmin(async (req, res) => {
+  try {
+    const { error } = await getAdmin().from("store_products").delete().eq("id", req.params.id);
+    if (error) throw new Error(error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    res.json({ ok: true });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
+
+app.put("/api/admin/products/:id/stock", requireAdmin(async (req, res) => {
+  const stock = req.body.stock === "" || req.body.stock === null ? null : Number(req.body.stock);
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) return res.status(400).json({ error: "Informe um estoque inteiro igual ou maior que zero." });
+  const { data, error } = await getAdmin().from("store_products").update({ stock }).eq("id", req.params.id).select("id,stock").maybeSingle();
+  if (error) return res.status(503).json({ error: error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  if (!data) return res.status(404).json({ error: "Produto não encontrado." });
+  res.json({ id: data.id, stock: data.stock });
+}));
+
+app.get("/api/admin/banners", requireAdmin(async (_req, res) => {
+  try {
+    const { data, error } = await getAdmin().from("store_banners").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+    if (error) throw new Error(error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    res.json({ banners: data || [] });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
+
+app.post("/api/admin/banners", requireAdmin(async (req, res) => {
+  const title = String(req.body.title || "").trim();
+  const imageUrl = String(req.body.imageUrl || "").trim();
+  if (!title || !imageUrl) return res.status(400).json({ error: "Informe um título e escolha a imagem do banner." });
+  const collectionId = String(req.body.collectionId || "").trim();
+  if (collectionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(collectionId)) return res.status(400).json({ error: "Escolha uma coleção válida." });
+  const row = { title: title.slice(0, 120), alt_text: String(req.body.altText || title).trim().slice(0, 250), image_url: imageUrl.slice(0, 1000), link_url: safeLink(req.body.linkUrl), collection_id: collectionId || null, is_active: req.body.active !== false, sort_order: Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0)) };
+  try {
+    const { data, error } = await getAdmin().from("store_banners").insert(row).select("*").single();
+    if (error) throw new Error(missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    res.status(201).json({ banner: data });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
+
+app.put("/api/admin/banners/:id", requireAdmin(async (req, res) => {
+  const patch = {};
+  for (const [input, column, max] of [["title", "title", 120], ["altText", "alt_text", 250], ["imageUrl", "image_url", 1000], ["linkUrl", "link_url", 1000]]) if (req.body[input] !== undefined) patch[column] = String(req.body[input]).trim().slice(0, max);
+  if (req.body.linkUrl !== undefined) patch.link_url = safeLink(req.body.linkUrl);
+  if (req.body.collectionId !== undefined) {
+    const collectionId = String(req.body.collectionId || "").trim();
+    if (collectionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(collectionId)) return res.status(400).json({ error: "Escolha uma coleção válida." });
+    patch.collection_id = collectionId || null;
+  }
+  if (req.body.active !== undefined) patch.is_active = Boolean(req.body.active);
+  if (req.body.sortOrder !== undefined) patch.sort_order = Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0));
+  const { data, error } = await getAdmin().from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
+    if (error) return res.status(503).json({ error: error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  if (!data) return res.status(404).json({ error: "Banner não encontrado." });
+  res.json({ banner: data });
+}));
+
+app.delete("/api/admin/banners/:id", requireAdmin(async (req, res) => {
+  const { error } = await getAdmin().from("store_banners").delete().eq("id", req.params.id);
+  if (error) return res.status(503).json({ error: error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  res.json({ ok: true });
+}));
+
+app.post("/api/admin/assets", requireAdmin(async (req, res) => {
+  const mimeToExtension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+  const contentType = String(req.body.contentType || "").toLowerCase();
+  const extension = mimeToExtension[contentType];
+  const encoded = String(req.body.base64 || "").replace(/^data:[^,]+,/, "");
+  if (!extension || !encoded) return res.status(400).json({ error: "Use uma imagem JPG, PNG, WebP ou AVIF." });
+  const buffer = Buffer.from(encoded, "base64");
+  if (!buffer.length || buffer.length > 6 * 1024 * 1024) return res.status(413).json({ error: "A imagem precisa ter até 6 MB." });
+  try {
+    const client = getAdmin();
+    const fileName = `${Date.now()}-${crypto.randomUUID()}-${slugify(req.body.name || "imagem")}.${extension}`;
+    const { error } = await client.storage.from("store-assets").upload(fileName, buffer, { contentType, upsert: false });
+    if (error) throw new Error(error.message.includes("Bucket not found") ? "Execute primeiro supabase/admin-panel.sql para criar o espaço das imagens." : error.message);
+    const { data } = client.storage.from("store-assets").getPublicUrl(fileName);
+    res.status(201).json({ imageUrl: data.publicUrl });
+  } catch (error) { res.status(503).json({ error: formatError(error) }); }
+}));
 
 app.post("/api/integrations/melhor-envio/start", async (req, res) => {
   const suppliedKey = req.get("x-setup-key");
@@ -158,8 +441,15 @@ app.post("/api/shipping/quote", async (req, res) => {
     const postalCode = String(req.body.postalCode || "").replace(/\D/g, "");
     if (!/^\d{8}$/.test(postalCode)) return res.status(400).json({ error: "Digite um CEP válido com 8 números." });
     const lines = Array.isArray(req.body.items) ? req.body.items : [];
+    const storeProducts = new Map((await getStoreProducts()).map(product => [product.id, product]));
+    const unavailable = lines.map(line => {
+      const product = storeProducts.get(String(line.id));
+      const quantity = Math.max(0, Math.min(30, Math.floor(Number(line.quantity))));
+      return product && product.stock !== null && quantity > product.stock ? { product, quantity } : null;
+    }).find(Boolean);
+    if (unavailable) return res.status(409).json({ error: `Estoque insuficiente para ${unavailable.product.name}. Disponível: ${unavailable.product.stock}.` });
     const quoteProducts = lines.map(line => {
-      const product = orderProductById.get(String(line.id));
+      const product = storeProducts.get(String(line.id));
       const quantity = Math.max(0, Math.min(30, Math.floor(Number(line.quantity))));
       if (!product || !quantity) return null;
       return {
@@ -208,8 +498,15 @@ app.post("/api/checkout", requireUser(async (req, res) => {
   try {
     if (!process.env.INFINITEPAY_HANDLE || !process.env.INFINITEPAY_API_KEY) return res.status(503).json({ error: "Configure a InfiniteTag e a API Key da InfinitePay no servidor antes de receber pagamentos." });
     const lines = Array.isArray(req.body.items) ? req.body.items : [];
+    const storeProducts = new Map((await getStoreProducts()).map(product => [product.id, product]));
+    const unavailable = lines.map(line => {
+      const product = storeProducts.get(String(line.id));
+      const quantity = Math.max(0, Math.min(30, Math.floor(Number(line.quantity))));
+      return product && product.stock !== null && quantity > product.stock ? { product, quantity } : null;
+    }).find(Boolean);
+    if (unavailable) return res.status(409).json({ error: `Estoque insuficiente para ${unavailable.product.name}. Disponível: ${unavailable.product.stock}.` });
     const cartLines = lines.map(line => {
-      const product = orderProductById.get(String(line.id));
+      const product = storeProducts.get(String(line.id));
       const quantity = Math.max(0, Math.min(30, Math.floor(Number(line.quantity))));
       return product && quantity ? { product, quantity } : null;
     }).filter(Boolean);
@@ -331,6 +628,6 @@ app.post("/api/webhooks/infinitepay", async (req, res) => {
   }
 });
 
-const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"]]);
+const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"]]);
 for (const [route, file] of publicFiles) app.get(route, (_req, res) => res.sendFile(path.join(here, file)));
 app.listen(port, () => console.log(`Loja disponível em http://localhost:${port}`));

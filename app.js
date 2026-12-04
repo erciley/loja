@@ -1,10 +1,11 @@
-import { products } from "./products.js";
+import { products as starterProducts } from "./products.js";
 
 const supabaseSdkUrl = "https://esm.sh/@supabase/supabase-js@2";
 let supabase = null;
 let session = null;
 let currentUser = null;
 let activeFilter = "todos";
+let products = starterProducts.map(product => ({ ...product, stock: null, imageUrl: "", active: true }));
 let sortByPrice = false;
 let shippingQuote = null;
 let selectedShipping = null;
@@ -33,7 +34,11 @@ function safeText(value) {
 }
 function productCard(product) {
   const badge = product.tag ? `<span class="product-badge ${product.tagType ? `badge-${product.tagType}` : ""}">${safeText(product.tag)}</span>` : "";
-  return `<article class="product-card"><div class="product-art" style="--art-a:${product.art[0]};--art-b:${product.art[1]}">${badge}<span class="art-glow"></span><div class="product-object"><span class="object-kind">AKARI CARDS</span><b class="object-mark">${safeText(product.mark)}</b><span class="object-name">${safeText(product.name.split(" · ")[0].toUpperCase())}</span><small class="object-kind">SÉRIE 01</small></div></div><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}</span><h3 class="product-name">${safeText(product.name)}</h3><div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>em até 3x no cartão</small></div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola">+</button></div></div></article>`;
+  const noStock = product.stock !== null && Number(product.stock) <= 0;
+  const stockLabel = product.stock === null || product.stock === undefined ? "" : noStock ? '<small class="stock-status is-empty">Esgotado</small>' : `<small class="stock-status">${Number(product.stock)} em estoque</small>`;
+  const artClass = product.imageUrl ? "product-art has-photo" : "product-art";
+  const image = product.imageUrl ? `<img class="product-photo" src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" loading="lazy" />` : `<span class="art-glow"></span><div class="product-object"><span class="object-kind">AKARI CARDS</span><b class="object-mark">${safeText(product.mark)}</b><span class="object-name">${safeText(product.name.split(" · ")[0].toUpperCase())}</span><small class="object-kind">SÉRIE 01</small></div>`;
+  return `<article class="product-card"><div class="${artClass}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}</div><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}</span><h3 class="product-name">${safeText(product.name)}</h3><div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "×" : "+"}</button></div></div></article>`;
 }
 function renderProducts() {
   const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
@@ -46,6 +51,22 @@ function renderProducts() {
   grid.innerHTML = visible.map(productCard).join("");
   document.querySelector("#emptySearch").hidden = visible.length > 0;
   document.querySelector("#resultCount").textContent = `${visible.length} ${visible.length === 1 ? "produto" : "produtos"}`;
+}
+async function refreshStoreData() {
+  try {
+    const response = await fetch("/api/products");
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result.products)) { products = result.products; renderProducts(); renderCart(); }
+    }
+  } catch { /* Os produtos de demonstração permanecem visíveis se o servidor estiver fora do ar. */ }
+  try {
+    const response = await fetch("/api/banners");
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result.banners)) addManagedBanners(result.banners);
+    }
+  } catch { /* Os banners em destaque do HTML continuam disponíveis. */ }
 }
 function showToast(message) {
   const toast = document.querySelector("#toast");
@@ -74,7 +95,7 @@ function renderCart() {
   const quantity = cartQuantity();
   document.querySelector("#cartCount").textContent = quantity;
   document.querySelector("#drawerCount").textContent = `(${quantity})`;
-  document.querySelector("#cartItems").innerHTML = lines.map(({ product, quantity: count }) => `<div class="cart-line"><div class="cart-thumb" style="--art-a:${product.art[0]};--art-b:${product.art[1]}" aria-hidden="true">${safeText(product.mark)}</div><div class="cart-line-info"><strong>${safeText(product.name)}</strong><small>${formatPrice(product.price)} cada</small><div class="quantity-control"><button type="button" data-quantity="${safeText(product.id)}" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>${count}</span><button type="button" data-quantity="${safeText(product.id)}" data-delta="1" aria-label="Aumentar quantidade">+</button></div></div><span class="line-price">${formatPrice(product.price * count)}</span></div>`).join("");
+  document.querySelector("#cartItems").innerHTML = lines.map(({ product, quantity: count }) => `<div class="cart-line"><div class="cart-thumb" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}" aria-hidden="true">${product.imageUrl ? `<img src="${safeText(product.imageUrl)}" alt="" />` : safeText(product.mark)}</div><div class="cart-line-info"><strong>${safeText(product.name)}</strong><small>${formatPrice(product.price)} cada</small><div class="quantity-control"><button type="button" data-quantity="${safeText(product.id)}" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>${count}</span><button type="button" data-quantity="${safeText(product.id)}" data-delta="1" aria-label="Aumentar quantidade" ${product.stock !== null && count >= product.stock ? "disabled" : ""}>+</button></div></div><span class="line-price">${formatPrice(product.price * count)}</span></div>`).join("");
   document.querySelector("#cartEmpty").hidden = quantity > 0;
   document.querySelector("#cartItems").hidden = quantity === 0;
   document.querySelector("#drawerFooter").hidden = quantity === 0;
@@ -195,6 +216,7 @@ document.querySelector("#currentYear").textContent = new Date().getFullYear();
 renderProducts();
 renderCart();
 const authReady = initializeAuth();
+refreshStoreData();
 
 filterButtons.forEach(button => button.addEventListener("click", () => setFilter(button.dataset.filter)));
 searchInput.addEventListener("input", renderProducts);
@@ -203,6 +225,7 @@ grid.addEventListener("click", event => {
   if (!button) return;
   const product = products.find(item => item.id === button.dataset.add);
   if (!product) return;
+  if (product.stock !== null && Number(cart[product.id] || 0) >= Number(product.stock)) return showToast("Não há mais unidades disponíveis desse item.");
   cart[product.id] = (cart[product.id] || 0) + 1;
   resetShipping(); saveCart(); renderCart();
   showToast("Adicionado à sua sacola ✦");
@@ -211,6 +234,8 @@ document.querySelector("#cartItems").addEventListener("click", event => {
   const button = event.target.closest("[data-quantity]");
   if (!button) return;
   const id = button.dataset.quantity;
+  const product = products.find(item => item.id === id);
+  if (Number(button.dataset.delta) > 0 && product?.stock !== null && Number(cart[id] || 0) >= Number(product.stock)) return showToast("Você chegou à quantidade disponível.");
   cart[id] = (cart[id] || 0) + Number(button.dataset.delta);
   if (cart[id] <= 0) delete cart[id];
   resetShipping(); saveCart(); renderCart();
@@ -298,8 +323,8 @@ document.querySelector("#checkoutButton").addEventListener("click", async () => 
   finally { button.disabled = false; button.innerHTML = 'Continuar para pagamento <span aria-hidden="true">→</span>'; }
 });
 
-const slideElements = [...document.querySelectorAll(".promo-slide")];
-const slideDots = [...document.querySelectorAll("#slideDots button")];
+let slideElements = [...document.querySelectorAll(".promo-slide")];
+let slideDots = [...document.querySelectorAll("#slideDots button")];
 let activeSlide = 0;
 let slidesPaused = false;
 function showSlide(index) {
@@ -309,7 +334,33 @@ function showSlide(index) {
 }
 document.querySelector("#previousSlide").addEventListener("click", () => showSlide(activeSlide - 1));
 document.querySelector("#nextSlide").addEventListener("click", () => showSlide(activeSlide + 1));
-slideDots.forEach((dot, i) => dot.addEventListener("click", () => showSlide(i)));
+function bindSlideDots() { slideDots = [...document.querySelectorAll("#slideDots button")]; slideDots.forEach((dot, i) => { dot.onclick = () => showSlide(i); }); }
+bindSlideDots();
+function addManagedBanners(banners) {
+  const track = document.querySelector("#promoTrack");
+  const dots = document.querySelector("#slideDots");
+  for (const banner of banners) {
+    if (!banner.imageUrl || track.querySelector(`[data-managed-banner="${CSS.escape(String(banner.id))}"]`)) continue;
+    const slide = document.createElement("article");
+    slide.className = "promo-slide promo-image-slide";
+    slide.dataset.managedBanner = String(banner.id);
+    const link = document.createElement("a");
+    link.className = "promo-image-link";
+    const destination = String(banner.linkUrl || "#catalogo");
+    link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "#catalogo";
+    link.setAttribute("aria-label", `Ver destaque: ${banner.title || "Akari Cards"}`);
+    const image = document.createElement("img");
+    image.src = banner.imageUrl;
+    image.alt = banner.altText || banner.title || "Banner da Akari Cards";
+    image.loading = "lazy";
+    link.append(image); slide.append(link); track.append(slide);
+    const dot = document.createElement("button");
+    dot.type = "button"; dot.setAttribute("aria-label", `Banner ${slideElements.length + 1}: ${banner.title || "destaque"}`);
+    dots.append(dot);
+    slideElements = [...document.querySelectorAll(".promo-slide")];
+  }
+  bindSlideDots();
+}
 document.querySelector("#toggleSlides").addEventListener("click", event => {
   slidesPaused = !slidesPaused;
   event.currentTarget.textContent = slidesPaused ? "▶" : "Ⅱ";
