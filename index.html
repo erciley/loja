@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7fb" />
+    <meta name="description" content="Uma loja independente para encontrar boosters, cartas e acessórios para sua coleção." />
+    <title>Coleção Viva — cartas, boosters e acessórios</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="sky-backdrop" aria-hidden="true">
+      <span class="pixel-cloud cloud-a"></span><span class="pixel-cloud cloud-b"></span>
+      <span class="pixel-cloud cloud-c"></span><span class="pixel-cloud cloud-d"></span>
+      <span class="pixel-star star-a">✦</span><span class="pixel-star star-b">✧</span><span class="pixel-star star-c">✦</span>
+      <span class="pixel-hill hill-a"></span><span class="pixel-hill hill-b"></span>
+    </div>
+
+    <header class="shop-header" id="inicio">
+      <a class="brand" href="#inicio" aria-label="Coleção Viva, início">
+        <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
+        <span class="brand-copy"><strong>COLEÇÃO VIVA</strong><small>cartas & colecionáveis</small></span>
+      </a>
+      <nav class="header-links" aria-label="Navegação principal">
+        <a href="#catalogo">Produtos <span>⌄</span></a>
+        <a href="#catalogo" data-nav-filter="booster">Cartas</a>
+        <a href="#catalogo" data-nav-filter="kit">Coleções</a>
+      </nav>
+      <label class="search-box" for="searchInput">
+        <input id="searchInput" type="search" placeholder="Buscar na loja" autocomplete="off" />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      </label>
+      <div class="account-actions">
+        <button class="account-link" id="openAccount" type="button">Entrar</button>
+        <button class="create-account" id="createAccount" type="button">Criar conta</button>
+        <button class="cart-toggle" id="openCart" type="button" aria-label="Abrir carrinho">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="promo-carousel" aria-label="Destaques da loja">
+        <div class="promo-track" id="promoTrack" aria-live="polite">
+          <article class="promo-slide slide-violet is-active">
+            <div class="promo-copy"><span class="promo-kicker">NOVA COLEÇÃO · SÉRIE 01</span><h1>Uma nova aventura<br /><em>começa no próximo pacote.</em></h1><p>Boosters, caixas e kits especiais para descobrir.</p><a href="#catalogo" class="promo-cta">DISPONÍVEL NA COLEÇÃO VIVA</a><span class="promo-caption">Booster Box · Blister · Combo</span></div>
+            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>COLEÇÃO VIVA</small><b>✦</b><strong>AURORA<br />SECRETA</strong><i>SÉRIE 01</i></div><div class="promo-box box-wide"><small>EDIÇÃO ESPECIAL</small><b>◈</b><strong>PRISMA</strong></div><div class="promo-pack pack-left"><b>✧</b><span>BOOSTER</span></div><div class="promo-pack pack-right"><b>✹</b><span>BOOSTER</span></div></div>
+          </article>
+          <article class="promo-slide slide-coral">
+            <div class="promo-copy"><span class="promo-kicker">FEITO PARA COLECIONAR</span><h1>Descobertas que<br /><em>merecem um lugar especial.</em></h1><p>Encontre seu próximo favorito e cuide bem dele.</p><a href="#protecao" class="promo-cta">PROTEJA SUA COLEÇÃO</a><span class="promo-caption">Sleeves · Pastas · Deck boxes</span></div>
+            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>COLEÇÃO VIVA</small><b>◇</b><strong>JARDIM<br />SECRETO</strong><i>EDIÇÃO 02</i></div><div class="promo-box box-wide"><small>GUARDE COM CARINHO</small><b>▤</b><strong>PASTA 9 BOLSOS</strong></div><div class="promo-pack pack-left"><b>♡</b><span>PROTEÇÃO</span></div><div class="promo-pack pack-right"><b>✧</b><span>PROTEÇÃO</span></div></div>
+          </article>
+          <article class="promo-slide slide-gold">
+            <div class="promo-copy"><span class="promo-kicker">ESCOLHA DO MOMENTO</span><h1>Seu próximo grande<br /><em>achado está por aqui.</em></h1><p>Combos para abrir, trocar e compartilhar.</p><a href="#catalogo" class="promo-cta">VER OS DESTAQUES</a><span class="promo-caption">Combos · Kits · Novidades</span></div>
+            <div class="promo-products" aria-hidden="true"><div class="promo-box box-tall"><small>COLEÇÃO VIVA</small><b>✹</b><strong>ESTRELA<br />CADENTE</strong><i>COMBO 03</i></div><div class="promo-box box-wide"><small>ABRA UMA NOVA HISTÓRIA</small><b>✦</b><strong>KIT DESCOBERTA</strong></div><div class="promo-pack pack-left"><b>✦</b><span>COMBO</span></div><div class="promo-pack pack-right"><b>◈</b><span>COMBO</span></div></div>
+          </article>
+        </div>
+        <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior">‹</button>
+        <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner">›</button>
+        <div class="carousel-controls"><div class="slide-dots" id="slideDots" aria-label="Escolher banner"><button class="is-active" type="button" aria-label="Banner 1"></button><button type="button" aria-label="Banner 2"></button><button type="button" aria-label="Banner 3"></button></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
+      </section>
+
+      <section class="benefits" aria-label="Vantagens da loja">
+        <div class="benefit"><span class="benefit-icon">▱</span><span><strong>Itens lacrados</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">⌁</span><span><strong>Frete calculado no carrinho</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">◷</span><span><strong>Despacho cuidadoso</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">♡</span><span><strong>Atendimento próximo</strong></span></div>
+      </section>
+
+      <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle">
+        <div class="section-heading">
+          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Um achado para cada coleção<span class="heading-period">.</span></h2><p>Peças especiais, kits e acessórios para deixar a coleção com a sua cara.</p></div>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div class="catalog-toolbar">
+          <div class="filter-list" role="group" aria-label="Filtrar produtos">
+            <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Tudo</button>
+            <button class="filter-chip" type="button" data-filter="booster" aria-pressed="false">Boosters</button>
+            <button class="filter-chip" type="button" data-filter="kit" aria-pressed="false">Kits e caixas</button>
+            <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Proteção</button>
+            <button class="filter-chip" type="button" data-filter="organizacao" aria-pressed="false">Organização</button>
+          </div>
+          <button class="sort-button" id="sortButton" type="button" aria-label="Alternar ordenação">Destaques <span aria-hidden="true">⌄</span></button>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente outro termo ou escolha uma categoria diferente.</p><button class="text-link" id="clearFilters" type="button">Limpar busca e filtros →</button></div>
+      </section>
+
+      <section class="collection-banner" id="protecao">
+        <div class="banner-symbol" aria-hidden="true"><span>✧</span><i></i><b></b></div>
+        <div><span class="eyebrow">CADA CARTA TEM SUA HISTÓRIA</span><h2>Guarde com carinho.<br /><em>Mostre com orgulho.</em></h2><p>Encontre sleeves, caixas e pastas para manter seus favoritos sempre por perto.</p></div>
+        <a class="button button-light" href="#catalogo" data-banner-filter="protecao">Ver acessórios <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="about-strip" id="sobre">
+        <span class="about-icon" aria-hidden="true">✦</span><div><strong>Uma loja feita no ritmo de quem coleciona.</strong><p>Novos produtos e detalhes da sua loja podem ser colocados neste espaço.</p></div><a class="text-link" href="#inicio">Voltar ao topo ↑</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#inicio"><span class="brand-mark" aria-hidden="true"><span>✦</span></span><span class="brand-copy"><strong>Coleção Viva</strong><small>um mundo de descobertas</small></span></a>
+      <p>Uma loja independente para celebrar o prazer de colecionar.</p>
+      <div class="footer-links"><a href="#catalogo">Loja</a><a href="#protecao">Acessórios</a><a href="#sobre">Sobre</a></div>
+      <small class="copyright">© <span id="currentYear"></span> Coleção Viva · Sua marca, suas regras.</small>
+    </footer>
+
+    <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+    <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+      <div class="drawer-header"><div><span class="eyebrow">SUA SELEÇÃO</span><h2 id="cartTitle">Sua sacola <span id="drawerCount">(0)</span></h2></div><button class="icon-button" id="closeCart" type="button" aria-label="Fechar sacola">×</button></div>
+      <div class="shipping-message" id="shippingMessage"></div>
+      <form class="shipping-calculator" id="shippingForm">
+        <label for="destinationZip">Calcular entrega pelo CEP</label>
+        <div class="shipping-input-row"><input id="destinationZip" name="postalCode" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required /><button type="submit" id="quoteButton">Calcular</button></div>
+        <div class="shipping-results" id="shippingResults" aria-live="polite"></div>
+      </form>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-empty" id="cartEmpty"><span class="empty-bag">♡</span><strong>Sua próxima descoberta<br />ainda está por aqui.</strong><p>Explore a loja e coloque seus favoritos na sacola.</p><button class="button button-dark" id="continueShopping" type="button">Explorar produtos</button></div>
+      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Continuar para pagamento <span aria-hidden="true">→</span></button><small class="checkout-note">Pagamento processado pela InfinitePay. Entre na sua conta para acompanhar o pedido.</small></div>
+    </aside>
+    <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
+      <div class="account-modal">
+        <button class="icon-button account-close" id="closeAccount" type="button" aria-label="Fechar">×</button>
+        <div id="authPanel">
+          <span class="eyebrow">SUA COLEÇÃO, DO SEU JEITO</span><h2 id="accountTitle">Acesse sua conta</h2>
+          <p class="account-intro">Entre para guardar seus dados e acompanhar seus pedidos.</p>
+          <form class="account-form" id="signInForm"><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label><button class="button button-dark" type="submit">Entrar</button></form>
+          <form class="account-form" id="signUpForm" hidden><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required /></label><button class="button button-dark" type="submit">Criar minha conta</button></form>
+          <button class="account-switch" id="switchAccountMode" type="button">Ainda não tem conta? <strong>Criar conta</strong></button>
+        </div>
+        <div id="profilePanel" hidden>
+          <span class="eyebrow">ÁREA DO CLIENTE</span><h2 id="profileGreeting">Meu perfil</h2>
+          <form class="account-form profile-form" id="profileForm"><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>Telefone<input name="phone" autocomplete="tel" /></label><label>CEP<input name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" /></label><label>Rua<input name="street" autocomplete="address-line1" /></label><label>Número<input name="address_number" autocomplete="address-line2" /></label><div class="profile-city-row"><label>Cidade<input name="city" autocomplete="address-level2" /></label><label>UF<input name="state" autocomplete="address-level1" maxlength="2" /></label></div><button class="button button-dark" type="submit">Salvar meus dados</button></form>
+          <div class="order-history"><h3>Meus pedidos</h3><div id="orderList"><p>Carregando pedidos…</p></div></div>
+          <button class="account-switch" id="signOutButton" type="button">Sair da conta</button>
+        </div>
+        <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
