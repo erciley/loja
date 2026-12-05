@@ -27,17 +27,37 @@ const searchInput = document.querySelector("#searchInput");
 const filterButtons = [...document.querySelectorAll(".filter-chip[data-filter]")];
 const accountDialog = document.querySelector("#accountDialog");
 const accountMessage = document.querySelector("#accountMessage");
+const initialAuthCallback = new URLSearchParams(location.hash.replace(/^#/, ""));
+const initialAuthQuery = new URLSearchParams(location.search);
+const initialAuthError = initialAuthCallback.get("error_code") || initialAuthCallback.get("error") || initialAuthQuery.get("error_code") || initialAuthQuery.get("error") || "";
+const initialAuthCallbackType = initialAuthCallback.get("type") || initialAuthQuery.get("type") || "";
+const initialAuthCallbackCode = initialAuthQuery.has("code");
 const catalogPage = location.pathname.replace(/\/$/, "") === "/catalogo";
 const productPage = /^\/produto\/[a-z0-9-]+\/?$/i.test(location.pathname);
 const homePage = !catalogPage && !productPage;
+let customerView = "overview";
+let profileTab = "dados";
+let customerProfile = {};
+let selectedCompanion = "litwick";
+const companionOptions = {
+  litwick: { name: "Litwick", image: "/litwick-pixel.png", alt: "Litwick, seu companheiro" },
+  lampent: { name: "Lampent", image: "/lampent-pixel.png", alt: "Lampent, seu companheiro" },
+  chandelure: { name: "Chandelure", image: "/chandelure-pixel.png", alt: "Chandelure, seu companheiro" }
+};
 
 function setPageVisibility() {
-  document.body.classList.toggle("catalog-page", catalogPage);
-  document.querySelector("#headerSearch").hidden = productPage;
-  document.querySelector("#catalogo").hidden = !catalogPage;
+  const customerRoute = location.hash.startsWith("#minha-conta");
+  const confirmationRoute = location.hash.startsWith("#email-confirmado");
+  document.body.classList.toggle("catalog-page", catalogPage && !customerRoute && !confirmationRoute);
+  document.body.classList.toggle("customer-route", customerRoute);
+  document.body.classList.toggle("confirmation-route", confirmationRoute);
+  document.querySelector("#headerSearch").hidden = productPage || customerRoute || confirmationRoute;
+  document.querySelector("#catalogo").hidden = !catalogPage || customerRoute || confirmationRoute;
+  document.querySelector("#customerPage").hidden = !customerRoute;
+  document.querySelector("#emailConfirmationPage").hidden = !confirmationRoute;
   for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
     const element = document.querySelector(selector);
-    if (element) element.hidden = !homePage;
+    if (element) element.hidden = !homePage || customerRoute || confirmationRoute;
   }
 }
 
@@ -323,7 +343,12 @@ async function initializeAuth() {
         session = nextSession;
         currentUser = nextSession?.user || null;
         updateAccountButtons();
-        if (accountDialog.open && currentUser) showProfile();
+        if (!currentUser && location.hash.startsWith("#minha-conta")) {
+          window.setTimeout(() => {
+            history.replaceState({}, "", "/#inicio");
+            setPageVisibility();
+          }, 0);
+        }
       });
     }
   } catch { /* As telas seguem abertas e mostram que falta configurar o servidor. */ }
@@ -338,15 +363,19 @@ function setAccountMessage(message, isError = false) {
   accountMessage.textContent = message;
   accountMessage.classList.toggle("is-error", isError);
 }
+function setCustomerProfileMessage(message, isError = false) {
+  const target = document.querySelector("#customerProfileMessage");
+  target.textContent = message;
+  target.classList.toggle("is-error", isError);
+}
 function openAccount(mode = "signin") {
+  if (currentUser) return showCustomerPage("overview");
   accountDialog.showModal();
   setAccountMessage("");
-  if (currentUser) showProfile();
-  else showAuth(mode);
+  showAuth(mode);
 }
 function showAuth(mode) {
   document.querySelector("#authPanel").hidden = false;
-  document.querySelector("#profilePanel").hidden = true;
   const isSignup = mode === "signup";
   document.querySelector("#resendConfirmation").hidden = true;
   document.querySelector("#signInForm").hidden = isSignup;
@@ -358,30 +387,116 @@ function showAuth(mode) {
   document.querySelector("#switchAccountMode").innerHTML = isSignup ? 'Já tem conta? <strong>Entrar</strong>' : 'Ainda não tem conta? <strong>Criar conta</strong>';
   if (!supabase) setAccountMessage("A conexão de contas ainda precisa ser configurada no servidor.", true);
 }
-async function showProfile() {
-  document.querySelector("#authPanel").hidden = true;
-  document.querySelector("#profilePanel").hidden = false;
-  document.querySelector("#profileGreeting").textContent = `Olá, ${currentUser?.user_metadata?.full_name?.trim() || "colecionador"}`;
-  setAccountMessage("");
-  if (!supabase || !currentUser) return;
-  const { data } = await supabase.from("profiles").select("full_name,phone,postal_code,street,address_number,city,state").eq("id", currentUser.id).maybeSingle();
-  if (data) for (const [key, value] of Object.entries(data)) {
-    const field = document.querySelector(`#profileForm [name="${key}"]`);
+function customerInitials(name) {
+  return String(name || "Akari").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toLocaleUpperCase("pt-BR")).join("") || "AK";
+}
+function customerName() {
+  return customerProfile.full_name?.trim() || currentUser?.user_metadata?.full_name?.trim() || currentUser?.email?.split("@")[0] || "Colecionador";
+}
+function renderCompanion() {
+  const companion = companionOptions[selectedCompanion] || companionOptions.litwick;
+  document.querySelector("#customerCompanionHero").src = companion.image;
+  document.querySelector("#customerCompanionHero").alt = companion.alt;
+  document.querySelector("#customerCompanionMini").src = companion.image;
+  document.querySelector("#customerCompanionName").textContent = companion.name;
+  document.querySelectorAll("[data-companion]").forEach(button => {
+    const isSelected = button.dataset.companion === selectedCompanion;
+    button.classList.toggle("is-selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+  });
+}
+function renderCustomerSummary() {
+  const name = customerName();
+  const email = currentUser?.email || "";
+  const hasAddress = Boolean(customerProfile.postal_code && customerProfile.street && customerProfile.address_number && customerProfile.city && customerProfile.state);
+  const checks = [
+    { label: "Nome completo", complete: Boolean(customerProfile.full_name?.trim()) },
+    { label: "WhatsApp para contato", complete: Boolean(customerProfile.phone?.trim()) },
+    { label: "Endereço de entrega", complete: hasAddress }
+  ];
+  const completed = checks.filter(item => item.complete).length;
+  document.querySelector("#customerName").textContent = name;
+  document.querySelector("#customerInitials").textContent = customerInitials(name);
+  document.querySelector("#profileAvatarInitials").textContent = customerInitials(name);
+  document.querySelector("#customerEmailAddress").textContent = email;
+  document.querySelector("#customerWelcome").textContent = `✦ Boas-vindas à sua coleção, ${name.split(/\s+/)[0]}.`;
+  document.querySelector("#customerEmailStatus").textContent = currentUser?.email_confirmed_at || currentUser?.confirmed_at ? "E-mail confirmado" : "Conta ativa";
+  document.querySelector("#profileProgressFill").style.width = `${Math.round(completed / checks.length * 100)}%`;
+  document.querySelector("#profileProgressText").textContent = `${completed} de ${checks.length} informações preenchidas`;
+  document.querySelector("#profileStepCount").textContent = `${completed} de ${checks.length}`;
+  document.querySelector("#profileChecklist").innerHTML = checks.map(item => `<li class="${item.complete ? "is-complete" : ""}"><span aria-hidden="true">${item.complete ? "✓" : "○"}</span>${safeText(item.label)}<small>${item.complete ? "Salvo" : "Adicionar"}</small></li>`).join("");
+  document.querySelector("#customerProfileEmail").value = email;
+  renderCompanion();
+}
+function renderCustomerView() {
+  document.querySelectorAll("[data-customer-panel]").forEach(panel => { panel.hidden = panel.dataset.customerPanel !== customerView; });
+  document.querySelectorAll("[data-customer-view]").forEach(button => {
+    if (button.dataset.customerView === customerView) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("[data-profile-tab]").forEach(button => {
+    const selected = button.dataset.profileTab === profileTab;
+    button.setAttribute("aria-selected", String(selected));
+    button.classList.toggle("is-active", selected);
+  });
+  document.querySelectorAll("[data-profile-panel]").forEach(panel => { panel.hidden = panel.dataset.profilePanel !== profileTab; });
+}
+function showCustomerPage(view = "overview", pushHistory = true) {
+  if (!currentUser) { openAccount("signin"); return; }
+  customerView = view;
+  if (!location.hash.startsWith("#minha-conta")) {
+    if (pushHistory) history.pushState({}, "", "/#minha-conta");
+    else history.replaceState({}, "", "/#minha-conta");
+  }
+  setPageVisibility();
+  renderCustomerView();
+  loadCustomerProfile();
+  loadOrders();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+async function loadCustomerProfile() {
+  if (!currentUser) return;
+  const form = document.querySelector("#customerProfileForm");
+  customerProfile = {
+    full_name: currentUser.user_metadata?.full_name || "",
+    phone: currentUser.user_metadata?.phone || "",
+    postal_code: "", street: "", address_number: "", city: "", state: ""
+  };
+  if (supabase) {
+    const { data } = await supabase.from("profiles").select("full_name,phone,postal_code,street,address_number,city,state").eq("id", currentUser.id).maybeSingle();
+    if (data) customerProfile = { ...customerProfile, ...data };
+  }
+  for (const [key, value] of Object.entries(customerProfile)) {
+    const field = form.querySelector(`[name="${key}"]`);
     if (field) field.value = value || "";
   }
-  loadOrders();
+  document.querySelector("#destinationZip").value = customerProfile.postal_code || document.querySelector("#destinationZip").value;
+  selectedCompanion = companionOptions[currentUser.user_metadata?.companion] ? currentUser.user_metadata.companion : "litwick";
+  renderCustomerSummary();
 }
 async function loadOrders() {
-  const list = document.querySelector("#orderList");
-  if (!session?.access_token) { list.innerHTML = "<p>Entre para ver seus pedidos.</p>"; return; }
-  list.innerHTML = "<p>Carregando pedidos…</p>";
+  const fullList = document.querySelector("#customerOrderList");
+  const recentList = document.querySelector("#recentOrderList");
+  if (!session?.access_token) { fullList.innerHTML = recentList.innerHTML = "<p>Entre para ver seus pedidos.</p>"; return; }
+  fullList.innerHTML = recentList.innerHTML = "<p>Carregando pedidos…</p>";
   try {
     const response = await fetch("/api/orders", { headers: { Authorization: `Bearer ${session.access_token}` } });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Não consegui carregar os pedidos.");
-    if (!result.orders.length) { list.innerHTML = "<p>Você ainda não tem pedidos.</p>"; return; }
-    list.innerHTML = result.orders.map(order => `<article class="order-card"><div><strong>Pedido ${safeText(order.id.slice(0, 8).toUpperCase())}</strong><small>${new Date(order.created_at).toLocaleDateString("pt-BR")} · ${safeText(order.status)}</small></div><b>${formatPrice(order.total)}</b></article>`).join("");
-  } catch (error) { list.innerHTML = `<p>${safeText(error.message)}</p>`; }
+    const orders = Array.isArray(result.orders) ? result.orders : [];
+    document.querySelector("#orderCount").textContent = `${orders.length} ${orders.length === 1 ? "pedido" : "pedidos"}`;
+    if (!orders.length) { fullList.innerHTML = recentList.innerHTML = '<div class="customer-empty-state"><span aria-hidden="true">✧</span><strong>Nenhum pedido por aqui ainda</strong><p>Quando você fechar um pedido com esta conta, ele aparecerá nesta lista.</p><a href="/#inicio">Explorar a loja →</a></div>'; return; }
+    const statusNames = { pending: "Aguardando pagamento", paid: "Pago", processing: "Em preparação", shipped: "Enviado", delivered: "Entregue", cancelled: "Cancelado", refunded: "Reembolsado" };
+    const cards = orders.map(order => {
+      const orderId = String(order.id || "").slice(0, 8).toUpperCase();
+      const date = order.created_at ? new Date(order.created_at).toLocaleDateString("pt-BR") : "Data não disponível";
+      const status = statusNames[order.status] || String(order.status || "Em andamento");
+      const itemSummary = Array.isArray(order.order_items) ? order.order_items.map(item => `${Number(item.quantity) || 1}× ${safeText(item.title || "Item")}`).join(" · ") : "";
+      return `<article class="order-card customer-order-card"><div class="customer-order-main"><div><strong>Pedido ${safeText(orderId)}</strong><small>${safeText(date)} · <span class="order-status">${safeText(status)}</span></small></div>${itemSummary ? `<p>${itemSummary}</p>` : ""}</div><b>${formatPrice(order.total)}</b></article>`;
+    });
+    fullList.innerHTML = cards.join("");
+    recentList.innerHTML = cards.slice(0, 1).join("");
+  } catch (error) { fullList.innerHTML = recentList.innerHTML = `<p>${safeText(error.message)}</p>`; }
 }
 function cleanZip(value) { return String(value || "").replace(/\D/g, "").slice(0, 8); }
 function showShippingOptions(result) {
@@ -538,11 +653,22 @@ document.querySelectorAll("[data-footer-cart]").forEach(button => button.addEven
 document.querySelector("#closeAccount").addEventListener("click", () => accountDialog.close());
 document.querySelector("#switchAccountMode").addEventListener("click", () => showAuth(document.querySelector("#signInForm").hidden ? "signin" : "signup"));
 accountDialog.addEventListener("click", event => { if (event.target === accountDialog) accountDialog.close(); });
+document.querySelectorAll("[data-customer-view]").forEach(button => button.addEventListener("click", () => showCustomerPage(button.dataset.customerView)));
+document.querySelectorAll("[data-open-customer-view]").forEach(button => button.addEventListener("click", () => {
+  if (button.dataset.openProfileTab) profileTab = button.dataset.openProfileTab;
+  showCustomerPage(button.dataset.openCustomerView);
+}));
+document.querySelectorAll("[data-profile-tab]").forEach(button => button.addEventListener("click", () => {
+  profileTab = button.dataset.profileTab;
+  setCustomerProfileMessage("");
+  renderCustomerView();
+}));
 document.querySelector("#signInForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!supabase) return showAuth("signin");
   const form = new FormData(event.currentTarget);
   const { error } = await supabase.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") });
-  if (error) setAccountMessage(error.message, true); else setAccountMessage("Você entrou na sua conta.");
+  if (error) setAccountMessage(error.message, true);
+  else { accountDialog.close(); showCustomerPage("overview"); }
 });
 document.querySelector("#signUpForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!supabase) return showAuth("signup");
@@ -568,7 +694,8 @@ document.querySelector("#signUpForm").addEventListener("submit", async event => 
     setAccountMessage(message, true);
   } else if (data.session) {
     resendButton.hidden = true;
-    setAccountMessage("Conta criada. Seus dados já estão salvos.");
+    accountDialog.close();
+    showCustomerPage("overview");
   } else setAccountMessage("Confira seu e-mail para confirmar o cadastro. Se não chegar, use o botão de reenvio.");
 });
 document.querySelector("#resendConfirmation").addEventListener("click", async event => {
@@ -592,15 +719,57 @@ document.querySelectorAll("[data-password-toggle]").forEach(button => button.add
   button.textContent = reveal ? "ocultar" : "mostrar";
   button.setAttribute("aria-pressed", String(reveal));
 }));
-document.querySelector("#profileForm").addEventListener("submit", async event => {
-  event.preventDefault(); if (!supabase || !currentUser) return;
+document.querySelector("#customerProfileForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!supabase || !currentUser) return setCustomerProfileMessage("Entre na sua conta novamente para salvar os dados.", true);
   const form = new FormData(event.currentTarget);
   const values = Object.fromEntries(["full_name", "phone", "postal_code", "street", "address_number", "city", "state"].map(key => [key, String(form.get(key) || "").trim()]));
+  setCustomerProfileMessage("Salvando seus dados…");
   const { error } = await supabase.from("profiles").update(values).eq("id", currentUser.id);
-  if (error) setAccountMessage(error.message, true);
-  else { setAccountMessage("Dados salvos no seu perfil."); document.querySelector("#destinationZip").value = values.postal_code; }
+  if (error) return setCustomerProfileMessage(error.message, true);
+  const { data: userData, error: userError } = await supabase.auth.updateUser({ data: { full_name: values.full_name, phone: values.phone } });
+  if (userError) return setCustomerProfileMessage(`Os dados foram salvos, mas não consegui atualizar o nome da conta: ${userError.message}`, true);
+  currentUser = userData.user || currentUser;
+  customerProfile = { ...customerProfile, ...values };
+  updateAccountButtons();
+  renderCustomerSummary();
+  document.querySelector("#destinationZip").value = values.postal_code;
+  setCustomerProfileMessage("Alterações salvas no seu perfil.");
 });
-document.querySelector("#signOutButton").addEventListener("click", async () => { if (supabase) await supabase.auth.signOut(); accountDialog.close(); });
+document.querySelectorAll("[data-companion]").forEach(button => button.addEventListener("click", async () => {
+  const nextCompanion = button.dataset.companion;
+  if (!companionOptions[nextCompanion] || nextCompanion === selectedCompanion) return;
+  const previousCompanion = selectedCompanion;
+  selectedCompanion = nextCompanion;
+  renderCompanion();
+  setCustomerProfileMessage("Salvando seu companheiro…");
+  const { data, error } = await supabase.auth.updateUser({ data: { companion: nextCompanion } });
+  if (error) {
+    selectedCompanion = previousCompanion;
+    renderCompanion();
+    setCustomerProfileMessage(error.message, true);
+  } else {
+    currentUser = data.user || currentUser;
+    setCustomerProfileMessage(`${companionOptions[nextCompanion].name} escolhido para acompanhar sua coleção.`);
+  }
+}));
+document.querySelector("#signOutCustomer").addEventListener("click", async () => {
+  if (supabase) await supabase.auth.signOut();
+  accountDialog.close();
+  history.replaceState({}, "", "/#inicio");
+  setPageVisibility();
+});
+window.addEventListener("hashchange", () => {
+  setPageVisibility();
+  if (location.hash.startsWith("#minha-conta") && currentUser) { renderCustomerView(); loadCustomerProfile(); loadOrders(); }
+});
+window.addEventListener("popstate", () => {
+  setPageVisibility();
+  if (location.hash.startsWith("#minha-conta") && currentUser) { renderCustomerView(); loadCustomerProfile(); loadOrders(); }
+});
+document.querySelector("#confirmationCta").addEventListener("click", () => {
+  if (currentUser) showCustomerPage("overview");
+  else openAccount("signin");
+});
 document.querySelector("#checkoutButton").addEventListener("click", async () => {
   if (!cartQuantity()) return;
   if (!currentUser || !session) { closeCart(); openAccount("signin"); setAccountMessage("Entre ou crie sua conta para acompanhar este pedido."); return; }
@@ -681,10 +850,33 @@ document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (catalogPage) searchInput.focus(); else location.assign("/catalogo"); }
 });
 
+function showEmailConfirmation(errorCode = "") {
+  const failed = Boolean(errorCode);
+  document.querySelector("#confirmationTitle").textContent = failed ? "Não foi possível confirmar" : "E-mail confirmado!";
+  document.querySelector("#confirmationMessage").textContent = failed
+    ? "✦ Este link de confirmação expirou ou já foi usado."
+    : "✦ Pronto. Agora você pode fechar pedidos com a sua conta.";
+  document.querySelector("#confirmationHint").textContent = failed
+    ? "Volte para entrar na sua conta. Se o cadastro ainda estiver pendente, solicite um novo e-mail de confirmação."
+    : "Sua conta está pronta para acompanhar seus pedidos e guardar seus dados.";
+  document.querySelector("#confirmationCta").innerHTML = failed ? "Ir para entrar <span aria-hidden=\"true\">→</span>" : "Ir para a minha conta <span aria-hidden=\"true\">→</span>";
+  history.replaceState({}, "", "/#email-confirmado");
+  setPageVisibility();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 const params = new URLSearchParams(location.search);
 if (params.get("integration") === "connected") showToast("Melhor Envio conectado à loja.");
 if (params.has("integration")) history.replaceState({}, "", location.pathname);
 if (params.has("pagamento")) authReady.then(() => confirmPaymentReturn(params));
+authReady.then(() => {
+  if (initialAuthError) showEmailConfirmation(initialAuthError);
+  else if (["signup", "email"].includes(initialAuthCallbackType) || initialAuthCallbackCode) showEmailConfirmation();
+  else if (location.hash.startsWith("#minha-conta")) {
+    if (currentUser) showCustomerPage(customerView, false);
+    else { history.replaceState({}, "", "/#inicio"); setPageVisibility(); openAccount("signin"); }
+  }
+});
 
 async function confirmPaymentReturn(query) {
   const orderNsu = query.get("order_nsu");

@@ -150,6 +150,66 @@
         </div>
       </section>
 
+      <section class="customer-page" id="customerPage" hidden aria-label="Área do cliente">
+        <div class="customer-layout">
+          <aside class="customer-sidebar">
+            <div class="customer-sidebar-heading"><span class="eyebrow">SUA JORNADA</span><strong>Minha conta</strong></div>
+            <nav class="customer-nav" aria-label="Seções da conta">
+              <button type="button" data-customer-view="overview" aria-current="page"><span aria-hidden="true">▦</span> Visão geral</button>
+              <button type="button" data-customer-view="orders"><span aria-hidden="true">◇</span> Meus pedidos</button>
+              <button type="button" data-customer-view="profile"><span aria-hidden="true">♙</span> Meu perfil</button>
+            </nav>
+            <a class="customer-back-link" href="/#inicio">← Voltar para a loja</a>
+            <button class="customer-signout" id="signOutCustomer" type="button">Sair da conta</button>
+            <div class="customer-help"><strong>Precisa de ajuda?</strong><span>Fale com a Akari pelo WhatsApp.</span><a href="https://api.whatsapp.com/send/?phone=5592984297898&amp;text&amp;type=phone_number&amp;app_absent=0&amp;utm_source=site" target="_blank" rel="noopener noreferrer">Abrir conversa →</a></div>
+          </aside>
+
+          <div class="customer-main">
+            <section class="customer-panel" data-customer-panel="overview">
+              <div class="customer-welcome" id="customerWelcome" role="status">✦ Bem-vindo à sua coleção.</div>
+              <article class="trainer-card">
+                <div class="trainer-art"><span class="trainer-avatar" id="customerInitials">AK</span><img id="customerCompanionHero" src="/litwick-pixel.png" alt="Litwick, seu companheiro" /><span class="trainer-region">AKARI</span></div>
+                <div class="trainer-details"><div class="trainer-name-row"><div><span class="eyebrow">SEU PERFIL DE COLECIONADOR</span><h1 id="customerName">Minha conta</h1></div><span class="account-status-pill" id="customerEmailStatus">Conta ativa</span></div><p id="customerEmailAddress"></p><div class="profile-progress-track" aria-label="Progresso do perfil"><span id="profileProgressFill"></span></div><div class="profile-progress-meta"><span id="profileProgressText">Complete seu perfil</span><button type="button" data-open-customer-view="profile">Editar perfil</button></div></div>
+              </article>
+              <div class="customer-section-heading"><div><span class="eyebrow">SUA CONTA</span><h2>Continue de onde parou</h2></div></div>
+              <div class="customer-overview-grid">
+                <article class="customer-card customer-checklist-card"><div class="customer-card-heading"><span class="eyebrow">PRÓXIMOS PASSOS</span><span class="soft-pill" id="profileStepCount">0 de 3</span></div><h3>Deixe tudo pronto para sua próxima compra</h3><ul class="profile-checklist" id="profileChecklist"></ul><button class="button button-pink" type="button" data-open-customer-view="profile">Completar meu perfil <span aria-hidden="true">→</span></button></article>
+                <article class="customer-card customer-orders-card"><div class="customer-card-heading"><span class="eyebrow">COMPRAS</span><span class="soft-pill" id="orderCount">0 pedidos</span></div><h3>Seus pedidos</h3><div id="recentOrderList" class="recent-order-list"><p>Carregando pedidos…</p></div><button class="customer-outline-button" type="button" data-open-customer-view="orders">Ver meus pedidos →</button></article>
+                <button class="customer-card customer-companion-card" type="button" data-open-customer-view="profile" data-open-profile-tab="companheiro"><span class="companion-icon"><img id="customerCompanionMini" src="/litwick-pixel.png" alt="" /></span><span><span class="eyebrow">COMPANHEIRO</span><strong id="customerCompanionName">Litwick</strong><small>Troque seu parceiro no perfil.</small></span><span aria-hidden="true">→</span></button>
+                <a class="customer-card customer-shop-card" href="/#inicio"><span class="shop-card-mark" aria-hidden="true">✧</span><span><span class="eyebrow">AKARI CARDS</span><strong>Descubra novas cartas</strong><small>Volte ao catálogo e encontre sua próxima peça.</small></span><span aria-hidden="true">→</span></a>
+              </div>
+            </section>
+
+            <section class="customer-panel" data-customer-panel="orders" hidden>
+              <div class="customer-page-heading"><span class="eyebrow">COMPRAS</span><h1>Meus pedidos</h1><p>Acompanhe aqui os pedidos feitos com esta conta.</p></div>
+              <div class="customer-card orders-page-card"><div id="customerOrderList"><p>Carregando pedidos…</p></div></div>
+            </section>
+
+            <section class="customer-panel" data-customer-panel="profile" hidden>
+              <div class="customer-page-heading"><span class="eyebrow">CONTA</span><h1>Meu perfil</h1><p>Seus dados e preferências para deixar as próximas compras mais simples.</p></div>
+              <div class="profile-tabs" role="tablist" aria-label="Seções do perfil">
+                <button type="button" role="tab" data-profile-tab="dados" aria-selected="true">♙ Dados e foto</button>
+                <button type="button" role="tab" data-profile-tab="endereco" aria-selected="false">⌖ Endereço</button>
+                <button type="button" role="tab" data-profile-tab="companheiro" aria-selected="false">✧ Companheiro</button>
+              </div>
+              <form class="customer-card customer-profile-form" id="customerProfileForm">
+                <section class="profile-tab-panel" data-profile-panel="dados" role="tabpanel"><h2>Seus dados</h2><p>Use seu nome como gostaria de vê-lo na sua conta.</p><div class="customer-avatar-editor"><span id="profileAvatarInitials">AK</span><div><strong>Seu avatar</strong><small>Suas iniciais aparecem na carteirinha da Akari.</small></div></div><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>E-mail da conta<input id="customerProfileEmail" type="email" autocomplete="email" readonly /></label><label>WhatsApp (opcional)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(92) 98765-4321" /></label></section>
+                <section class="profile-tab-panel" data-profile-panel="endereco" role="tabpanel" hidden><h2>Endereço de entrega</h2><p>Salve um endereço para agilizar suas próximas compras.</p><div class="profile-address-grid"><label>CEP<input name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" /></label><label class="address-street">Rua / Avenida<input name="street" autocomplete="address-line1" /></label><label>Número<input name="address_number" autocomplete="address-line2" /></label><label>Cidade<input name="city" autocomplete="address-level2" /></label><label>UF<input name="state" autocomplete="address-level1" maxlength="2" /></label></div></section>
+                <section class="profile-tab-panel" data-profile-panel="companheiro" role="tabpanel" hidden><h2>Escolha seu companheiro</h2><p>Seu companheiro aparece no resumo da conta. Você pode trocar quando quiser.</p><div class="companion-choices" role="group" aria-label="Escolha um companheiro"><button class="companion-choice is-selected" type="button" data-companion="litwick" aria-pressed="true"><img src="/litwick-pixel.png" alt="" /><strong>Litwick</strong><small>Seu primeiro companheiro</small></button><button class="companion-choice" type="button" data-companion="lampent" aria-pressed="false"><img src="/lampent-pixel.png" alt="" /><strong>Lampent</strong><small>Uma nova etapa</small></button><button class="companion-choice" type="button" data-companion="chandelure" aria-pressed="false"><img src="/chandelure-pixel.png" alt="" /><strong>Chandelure</strong><small>Uma coleção em evolução</small></button></div></section>
+                <div class="customer-profile-actions"><p id="customerProfileMessage" role="status" aria-live="polite"></p><button class="button button-pink" type="submit">Salvar alterações</button></div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="email-confirmation-page" id="emailConfirmationPage" hidden aria-labelledby="confirmationTitle">
+        <span class="eyebrow">AKARI CARDS · SUA COLEÇÃO</span><h1 id="confirmationTitle">E-mail confirmado!</h1>
+        <div class="confirmation-card"><div class="confirmation-message" id="confirmationMessage" role="status">✦ Pronto. Agora você pode fechar pedidos com a sua conta.</div><p id="confirmationHint">Sua conta está pronta para acompanhar seus pedidos e guardar seus dados.</p></div>
+        <button class="button button-pink" id="confirmationCta" type="button">Ir para a minha conta <span aria-hidden="true">→</span></button>
+        <a class="confirmation-store-link" href="/#inicio">Voltar para a loja</a>
+      </section>
+
     </main>
 
     <footer class="site-footer" id="rodape">
@@ -215,12 +275,6 @@
           </form>
           <button class="account-switch" id="resendConfirmation" type="button" hidden>Reenviar e-mail de confirmação</button>
           <button class="account-switch" id="switchAccountMode" type="button">Ainda não tem conta? <strong>Criar conta</strong></button>
-        </div>
-        <div id="profilePanel" hidden>
-          <span class="eyebrow">ÁREA DO CLIENTE</span><h2 id="profileGreeting">Meu perfil</h2>
-          <form class="account-form profile-form" id="profileForm"><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>Telefone<input name="phone" autocomplete="tel" /></label><label>CEP<input name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" /></label><label>Rua<input name="street" autocomplete="address-line1" /></label><label>Número<input name="address_number" autocomplete="address-line2" /></label><div class="profile-city-row"><label>Cidade<input name="city" autocomplete="address-level2" /></label><label>UF<input name="state" autocomplete="address-level1" maxlength="2" /></label></div><button class="button button-dark" type="submit">Salvar meus dados</button></form>
-          <div class="order-history"><h3>Meus pedidos</h3><div id="orderList"><p>Carregando pedidos…</p></div></div>
-          <button class="account-switch" id="signOutButton" type="button">Sair da conta</button>
         </div>
         <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
       </div>

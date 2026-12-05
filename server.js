@@ -14,9 +14,10 @@ const authStates = new Map();
 app.use(express.json({ limit: "10mb" }));
 
 function getAdmin() {
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no .env.");
-  return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { SUPABASE_URL } = process.env;
+  const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!SUPABASE_URL || !secretKey) throw new Error("Configure SUPABASE_URL e SUPABASE_SECRET_KEY no servidor.");
+  return createClient(SUPABASE_URL, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
 function getPublicSupabase() {
@@ -213,12 +214,13 @@ async function getMeToken() {
 
 function formatError(error) {
   const message = error?.message || "Não foi possível concluir esta etapa.";
+  if (/unregistered api key|invalid api key/i.test(message)) return "O Supabase não reconheceu a chave secreta do servidor. Gere uma nova Secret key no projeto correto e atualize SUPABASE_SECRET_KEY e SUPABASE_URL na Vercel.";
   return message.length > 250 ? `${message.slice(0, 247)}...` : message;
 }
 
 app.get("/api/config", async (_req, res) => {
   let shippingConnected = false;
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) {
     try {
       const admin = getAdmin();
       const { data } = await admin.from("integration_tokens").select("provider").eq("provider", "melhorenvio").maybeSingle();
