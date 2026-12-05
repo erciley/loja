@@ -1,0 +1,73 @@
+AKARI CARDS — LOJA COM PERFIL, FRETE E CHECKOUT
+
+VISUAL
+- Banner com três destaques, botões e pausa automática.
+- Nuvens pixeladas se movem no fundo.
+- Layout adaptável para celular e computador.
+
+O QUE O PROJETO PREPARA
+- Cadastro, entrada e perfil de cliente usando Supabase Auth.
+- Endereço salvo no perfil e histórico de pedidos.
+- Cotação real de frete pelo Melhor Envio, usando o CEP de origem 69048-040.
+- Checkout Integrado da InfinitePay, com confirmação segura via payment_check e atualização por webhook.
+- Sacola com busca, filtros e quantidades.
+
+ANTES DE USAR
+As chaves das contas ainda precisam ser configuradas. O HTML sozinho não conecta serviços externos.
+As dimensões e pesos em products.js são exemplos. Troque pelos pesos e tamanhos reais de cada produto antes de mostrar o frete aos clientes.
+
+INICIAR NO COMPUTADOR
+1. Instale o Node.js.
+2. Abra o PowerShell nesta pasta.
+3. Rode: npm install
+4. Copie .env.example para .env e preencha as credenciais. No Windows PowerShell: Copy-Item .env.example .env
+5. Rode: npm start
+6. Abra http://localhost:8787
+
+SUPABASE (cadastro, perfil e pedidos)
+1. Crie um projeto no Supabase.
+2. No SQL Editor, execute supabase/schema.sql.
+3. No arquivo .env, preencha SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY e SUPABASE_SERVICE_ROLE_KEY.
+4. Configure a confirmação de e-mail e a URL de retorno do projeto para o domínio da loja.
+
+PAINEL DA LOJA (produtos, estoque e banners)
+1. No SQL Editor do Supabase, execute também supabase/admin-panel.sql. Isso cria as tabelas do catálogo e o espaço seguro para imagens.
+2. No .env, confira STORE_ADMIN_EMAIL=ercileyjr@gmail.com. O servidor libera o painel somente para esse endereço.
+3. Feche e abra novamente INICIAR-LOJA.bat para carregar a configuração.
+4. Acesse http://localhost:8787/admin (ou use “Painel administrativo” no rodapé) e entre usando a conta de cliente desse mesmo e-mail. Se ainda não criou essa conta, crie-a primeiro na loja com esse e-mail e confirme o cadastro.
+5. No painel, crie coleções e atribua produtos a elas. Ao adicionar ou alterar um banner, escolha a coleção que ele deve abrir. O clique no banner leva ao catálogo já filtrado para aquela coleção.
+6. Use “Novo produto” para cadastrar preço, quantidade, peso, medidas, descrição e imagem. Escolha se é produto lacrado, carta avulsa ou acessório; para carta avulsa, informe a condição declarada. Altere quantidade diretamente na lista.
+7. Na página inicial aparecem vitrines separadas para novidades, cartas avulsas, proteção e itens lacrados. Clique na imagem ou no nome de um item para abrir a página individual do produto.
+8. Os produtos de exemplo começam sem uma quantidade cadastrada; preencha o estoque real antes de vender. Quando uma quantidade é definida, a loja impede adicionar mais que o disponível e valida de novo ao calcular o frete e iniciar o pagamento. Depois de um pedido pago, ajuste a quantidade no painel conforme os itens enviados.
+
+MELHOR ENVIO (cotação)
+1. Crie um aplicativo na área de desenvolvedor do Melhor Envio.
+2. Cadastre como callback a URL definida em ME_REDIRECT_URI. Em produção, ela deve ser https://SEU-DOMINIO/api/integrations/melhor-envio/callback.
+3. Preencha ME_CLIENT_ID, ME_CLIENT_SECRET, ME_REDIRECT_URI e STORE_SETUP_KEY no .env.
+4. Defina STORE_ORIGIN_CEP como 69048040 (ou altere se o local de postagem mudar).
+5. Abra http://localhost:8787/integracoes.html, informe a STORE_SETUP_KEY e autorize a conexão.
+6. A loja renova o token OAuth do Melhor Envio no servidor.
+
+INFINITEPAY (pagamento)
+1. Na sua conta InfinitePay, ative Checkout Integrado, copie sua InfiniteTag sem o símbolo $ e crie uma API Key.
+2. Preencha INFINITEPAY_HANDLE e INFINITEPAY_API_KEY no .env. A chave deve ser da mesma conta da InfiniteTag e fica só no servidor.
+3. Complete seu endereço no perfil usando o mesmo CEP calculado no frete. O checkout da InfinitePay recebe esse endereço e limita cada link a um pagamento.
+4. Configure PUBLIC_SITE_URL com o domínio público da loja e use HTTPS em produção. O código envia /api/webhooks/infinitepay na criação de cada link.
+5. A loja confirma todos os avisos do webhook pela API payment_check antes de marcar o pedido como pago.
+6. A InfinitePay não oferece sandbox: a API cria links reais. Faça a primeira validação com uma venda de baixo valor (mínimo R$ 1,00), como recomendado pela InfinitePay.
+Documentação: https://www.infinitepay.io/checkout-documentacao
+
+PERSONALIZAR
+- Nome, textos do banner e navegação: index.html.
+- Produtos, preços, categorias, pesos e dimensões para o frete: products.js.
+- Cores, fontes, nuvens e animações: styles.css.
+- O e-mail de suporte é enviado ao Melhor Envio no User-Agent: STORE_SUPPORT_EMAIL.
+
+SEGURANÇA
+- Nunca envie chaves privadas pelo chat nem coloque-as em app.js, index.html ou products.js.
+- Não publique o arquivo .env.
+- Não há ambiente de teste para o Checkout Integrado InfinitePay; leve isso em conta ao validar a primeira venda.
+- O domínio publicado precisa de HTTPS para autenticação e pagamentos.
+
+ESTA PASTA NÃO É A CÓPIA DO BACKEND DA PULLDORA.
+É uma implementação própria com serviços conectados pela conta da sua loja. Antes de vender, complete os passos acima e revise os dados legais, produtos, estoque, entrega, políticas e dados de atendimento.

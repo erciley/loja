@@ -1,0 +1,10 @@
+export const products = [
+  { id: "booster-aurora", name: "Booster Aurora Secreta", category: "booster", categoryLabel: "Booster avulso", price: 34.90, tag: "Novidade", tagType: "new", mark: "✦", art: ["#b4a7f3", "#6b5bbb"], shipping: { width: 11, height: 17, length: 3, weight: 0.08 } },
+  { id: "kit-estelar", name: "Kit de 3 Boosters Estelares", category: "kit", categoryLabel: "Kit especial", price: 89.90, tag: "Mais escolhido", tagType: "", mark: "✧", art: ["#ffc4b1", "#d7798f"], shipping: { width: 16, height: 20, length: 5, weight: 0.20 } },
+  { id: "caixa-descoberta", name: "Caixa Descoberta Prisma", category: "kit", categoryLabel: "Caixa de coleção", price: 289.90, tag: "Edição especial", tagType: "new", mark: "◈", art: ["#a7dcbf", "#4c9e86"], shipping: { width: 20, height: 16, length: 10, weight: 0.45 } },
+  { id: "sleeves-cristal", name: "Sleeves Cristal · 100 unidades", category: "protecao", categoryLabel: "Proteção", price: 18.90, tag: "", tagType: "", mark: "◇", art: ["#9ad7d8", "#509cab"], shipping: { width: 11, height: 15, length: 3, weight: 0.08 } },
+  { id: "pasta-nuvem", name: "Pasta Nuvem · 9 bolsos", category: "organizacao", categoryLabel: "Organização", price: 79.90, tag: "Novidade", tagType: "new", mark: "▤", art: ["#f6d497", "#d39162"], shipping: { width: 26, height: 31, length: 5, weight: 0.55 } },
+  { id: "toploader-pro", name: "Toploader transparente · 25 un.", category: "protecao", categoryLabel: "Proteção", price: 32.90, tag: "", tagType: "", mark: "▯", art: ["#b6c5ef", "#667bc5"], shipping: { width: 12, height: 18, length: 4, weight: 0.22 } },
+  { id: "deck-box", name: "Deck box Jardim Secreto", category: "organizacao", categoryLabel: "Organização", price: 45.90, tag: "-10%", tagType: "save", mark: "❋", art: ["#edb5cb", "#b86f9c"], shipping: { width: 10, height: 8, length: 7, weight: 0.16 } },
+  { id: "combo-iniciante", name: "Combo Primeira Aventura", category: "booster", categoryLabel: "Combo", price: 119.90, tag: "Combo", tagType: "", mark: "✹", art: ["#f1dc91", "#d7a94e"], shipping: { width: 22, height: 18, length: 10, weight: 0.42 } }
+];

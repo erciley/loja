@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configurar frete · Coleção Viva</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="integracoes.js"></script>
+  </head>
+  <body class="integration-page">
+    <div class="sky-backdrop" aria-hidden="true"><span class="pixel-cloud cloud-a"></span><span class="pixel-cloud cloud-b"></span><span class="pixel-star star-a">✦</span></div>
+    <main class="integration-card">
+      <a class="integration-back" href="/">← Voltar para a loja</a>
+      <span class="eyebrow">CONFIGURAÇÃO DA LOJA</span>
+      <h1>Conectar o Melhor Envio</h1>
+      <p>Use a chave de configuração definida no arquivo <code>.env</code>. Ela só será enviada ao servidor para iniciar a autorização da sua conta.</p>
+      <form id="connectForm">
+        <label for="setupKey">Chave de configuração</label>
+        <input id="setupKey" type="password" autocomplete="current-password" required />
+        <button class="button button-dark" id="connectButton" type="submit">Conectar minha conta</button>
+      </form>
+      <p class="integration-message" id="integrationMessage" aria-live="polite"></p>
+      <small>Antes, cadastre no painel do Melhor Envio um aplicativo e use como callback a URL configurada em <code>ME_REDIRECT_URI</code>.</small>
+    </main>
+  </body>
+</html>

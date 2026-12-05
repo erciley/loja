@@ -1,0 +1,25 @@
+PAINEL ADMINISTRATIVO ONLINE — AKARI CARDS
+
+O endereço /admin já está no projeto. A mensagem de conexão aparece porque a publicação atual da Vercel não está executando o servidor Express: /api/config e /api/products retornam 404.
+
+CONFIGURAÇÃO DA VERCEL
+1. Abra o projeto da loja na Vercel.
+2. Entre em Settings > Build and Deployment.
+3. Em Framework Preset, selecione Express. Mantenha o Root Directory na pasta que contém package.json e server.js; neste projeto é a raiz (./).
+4. Não force um Output Directory. A pasta public/ deste projeto contém as páginas, estilos, scripts e imagens que a Vercel deve entregar como arquivos públicos.
+5. Publique pelo repositório GitHub conectado ao projeto, incluindo server.js, package.json, vercel.json e a pasta public/. Evite criar a implantação enviando apenas os arquivos estáticos.
+
+VARIÁVEIS DE AMBIENTE
+Na Vercel, em Settings > Environments, confira Production. O painel precisa destas variáveis no servidor:
+- SUPABASE_URL
+- SUPABASE_PUBLISHABLE_KEY (ou SUPABASE_ANON_KEY)
+- SUPABASE_SERVICE_ROLE_KEY
+- STORE_ADMIN_EMAIL (o e-mail autorizado a administrar a loja)
+
+Não coloque valores secretos no GitHub nem dentro de public/. O arquivo .env local é ignorado pelo Git.
+
+DEPOIS DA PUBLICAÇÃO
+- Acesse https://akari-lojavirtual.vercel.app/api/config. Deve responder JSON, não 404.
+- Acesse https://akari-lojavirtual.vercel.app/admin e entre com uma conta autorizada em STORE_ADMIN_EMAIL.
+- Cadastros de produtos, coleções e banners feitos no painel ficam salvos no Supabase e podem ser alterados de qualquer lugar; não dependem do INICIAR-LOJA.bat.
+- Mudanças no código e no visual do site ainda precisam ser publicadas pelo GitHub para a Vercel.

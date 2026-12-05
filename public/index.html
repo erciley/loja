@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172344" />
+    <meta name="description" content="Akari Cards: cartas, boosters, acessórios e itens para colecionadores." />
+    <title>Akari Cards — cartas, boosters e acessórios</title>
+    <script>
+      (() => {
+        const updateSky = () => {
+          const hour = new Date().getHours();
+          const theme = hour >= 6 && hour < 18 ? "day" : "night";
+          document.documentElement.dataset.skyTheme = theme;
+          const color = document.querySelector('meta[name="theme-color"]');
+          if (color) color.content = theme === "day" ? "#9bb7df" : "#172344";
+        };
+        updateSky();
+        window.setInterval(updateSky, 60_000);
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="sky-backdrop" aria-hidden="true">
+      <span class="pixel-cloud cloud-a"></span><span class="pixel-cloud cloud-b"></span>
+      <span class="pixel-cloud cloud-c"></span><span class="pixel-cloud cloud-d"></span>
+      <span class="pixel-cloud cloud-e"></span><span class="pixel-cloud cloud-f"></span>
+      <span class="pixel-cloud cloud-g"></span><span class="pixel-cloud cloud-h"></span>
+      <span class="pixel-cloud cloud-i"></span><span class="pixel-cloud cloud-j"></span>
+      <img class="pixel-pokemon pokemon-litwick" src="/litwick-pixel.png" alt="" />
+      <img class="pixel-pokemon pokemon-lampent" src="/lampent-pixel.png" alt="" />
+      <img class="pixel-pokemon pokemon-chandelure" src="/chandelure-pixel.png" alt="" />
+      <span class="pixel-hill hill-a"></span><span class="pixel-hill hill-b"></span>
+      <span class="pixel-star star-a">✦</span><span class="pixel-star star-b">✧</span><span class="pixel-star star-c">✦</span>
+    </div>
+
+    <header class="shop-header" id="inicio">
+      <a class="brand" href="#inicio" aria-label="Akari Cards, início">
+        <img class="brand-logo" src="/akari-cards-logo.png" alt="Akari Cards" />
+      </a>
+      <nav class="header-links" aria-label="Navegação principal">
+        <a href="/catalogo?secao=produtos">Produtos <span>⌄</span></a>
+        <a href="/catalogo?secao=avulsas">Cartas</a>
+        <a href="/catalogo">Coleções</a>
+      </nav>
+      <label class="search-box" for="searchInput" id="headerSearch" hidden>
+        <input id="searchInput" type="search" placeholder="Buscar na loja" autocomplete="off" />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      </label>
+      <div class="account-actions">
+        <button class="account-link" id="openAccount" type="button">Entrar</button>
+        <button class="create-account" id="createAccount" type="button">Criar conta</button>
+        <button class="cart-toggle" id="openCart" type="button" aria-label="Abrir carrinho">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="promo-carousel" aria-label="Destaques da loja">
+        <div class="promo-track" id="promoTrack" aria-live="polite">
+          <article class="promo-slide promo-image-slide is-active" data-fallback-banner>
+            <a class="promo-image-link" href="/catalogo" aria-label="Ver a coleção Reino Delta no catálogo">
+              <img src="/banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta, disponível na Akari Cards." />
+            </a>
+          </article>
+        </div>
+        <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior" hidden>‹</button>
+        <button class="carousel-arrow arrow-right" id="nextSlide" type="button" aria-label="Próximo banner" hidden>›</button>
+        <div class="carousel-controls" hidden><div class="slide-dots" id="slideDots" aria-label="Escolher banner"></div><button class="pause-slides" id="toggleSlides" type="button" aria-label="Pausar banners">Ⅱ</button></div>
+      </section>
+
+      <section class="product-detail-page" id="productDetailPage" hidden aria-labelledby="detailName">
+        <nav class="detail-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><a id="detailCollectionLink" href="/">Catálogo</a><span>›</span><span id="detailBreadcrumbName"></span></nav>
+        <div class="product-detail-layout">
+          <div class="detail-media" id="detailMedia" aria-label="Imagem do produto"></div>
+          <article class="detail-info">
+            <span class="detail-category" id="detailCategory"></span>
+            <h1 id="detailName"></h1>
+            <div class="detail-price" id="detailPrice"></div>
+            <p class="detail-installments">Em até 3x no cartão. Frete calculado na sacola.</p>
+            <p class="detail-description" id="detailDescription"></p>
+            <p class="detail-availability" id="detailAvailability"></p>
+            <div class="detail-buy-row"><label>Quantidade<input id="detailQuantity" type="number" min="1" value="1" /></label><button class="button button-light detail-add-button" id="detailAdd" type="button">Adicionar à sacola <span aria-hidden="true">＋</span></button></div>
+            <p class="detail-shipping-note">Para consultar o valor e o prazo de entrega, adicione o item à sacola e informe o CEP.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="benefits" aria-label="Vantagens da loja">
+        <div class="benefit"><span class="benefit-icon">▱</span><span><strong>Itens lacrados</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">⌁</span><span><strong>Frete calculado no carrinho</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">◷</span><span><strong>Despacho cuidadoso</strong></span></div>
+        <div class="benefit"><span class="benefit-icon">♡</span><span><strong>Atendimento próximo</strong></span></div>
+      </section>
+
+      <section class="home-showcases" id="vitrines" aria-label="Vitrines do catálogo">
+        <section class="home-showcase" data-home-section="novidades">
+          <div class="showcase-heading"><div><h2>Novidades</h2><p>Acabou de chegar na loja.</p></div><a href="/catalogo?secao=novidades">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeNovidades"></div><button class="showcase-arrow" type="button" data-showcase-next="homeNovidades" aria-label="Ver mais novidades">›</button></div>
+        </section>
+        <section class="home-showcase" data-home-section="avulsas">
+          <div class="showcase-heading"><div><h2>Cartas avulsas</h2><p>Cada carta com a condição declarada — e, nas mais caras, a foto da unidade que vai para você.</p></div><a href="/catalogo?secao=avulsas">Ver todas ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid showcase-singles-grid" id="homeAvulsas"></div><button class="showcase-arrow" type="button" data-showcase-next="homeAvulsas" aria-label="Ver mais cartas avulsas">›</button></div>
+        </section>
+        <section class="home-showcase" data-home-section="protecao">
+          <div class="showcase-heading"><div><h2>Proteja suas cartas</h2><p>Sleeves, toploaders, cases e pastas para guardar a coleção.</p></div><a href="/catalogo?secao=protecao">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeProtecao"></div><button class="showcase-arrow" type="button" data-showcase-next="homeProtecao" aria-label="Ver mais acessórios">›</button></div>
+        </section>
+        <section class="home-showcase" data-home-section="explorar">
+          <div class="showcase-heading"><div><h2>Mais para explorar</h2><p>Pronta-entrega, todos lacrados.</p></div><a href="/catalogo?secao=produtos">Ver todos ›</a></div>
+          <div class="showcase-carousel"><div class="showcase-grid" id="homeExplorar"></div><button class="showcase-arrow" type="button" data-showcase-next="homeExplorar" aria-label="Ver mais produtos">›</button></div>
+        </section>
+        <a class="home-catalog-link" href="/catalogo">Ver o catálogo completo <span id="homeCatalogCount"></span> ›</a>
+      </section>
+
+      <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle" hidden>
+        <nav class="catalog-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><span>Catálogo</span></nav>
+        <div class="section-heading">
+          <div><span class="eyebrow">ESCOLHA SUA PRÓXIMA AVENTURA</span><h2 id="catalogTitle">Catálogo completo<span class="heading-period">.</span></h2><p>Produtos lacrados, cartas avulsas e acessórios em espaços separados.</p></div>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar" aria-label="Filtros do catálogo">
+            <div class="sidebar-title"><h3>Filtros</h3><span id="sidebarProductCount"></span></div>
+            <label class="sidebar-group-title">Categoria</label>
+            <div class="filter-list" role="group" aria-label="Filtrar produtos">
+              <button class="filter-chip is-active" type="button" data-filter="todos" aria-pressed="true">Todos</button>
+              <button class="filter-chip" type="button" data-filter="produtos" aria-pressed="false">Selados</button>
+              <button class="filter-chip" type="button" data-filter="avulsas" aria-pressed="false">Cartas avulsas</button>
+              <button class="filter-chip" type="button" data-filter="protecao" aria-pressed="false">Acessórios</button>
+              <button class="filter-chip" type="button" data-filter="novidades" aria-pressed="false">Novidades</button>
+            </div>
+            <label class="sidebar-field">Buscar<input id="catalogSearchInput" type="search" placeholder="Nome do produto" autocomplete="off" /></label>
+            <label class="sidebar-field">Coleção<select id="collectionFilterSelect"><option value="">Todas as coleções</option></select></label>
+            <fieldset class="language-filter"><legend>Idioma</legend><div id="languageFilters" class="filter-list" role="group" aria-label="Filtrar por idioma"><button class="filter-chip is-active" type="button" data-language-filter="" aria-pressed="true">Todos</button><button class="filter-chip" type="button" data-language-filter="ja" aria-pressed="false">Japonês</button><button class="filter-chip" type="button" data-language-filter="pt" aria-pressed="false">Português</button><button class="filter-chip" type="button" data-language-filter="zh" aria-pressed="false">Chinês</button></div></fieldset>
+            <fieldset class="price-filter"><legend>Preço (R$)</legend><div><input id="priceMin" type="number" min="0" step="0.01" placeholder="De" aria-label="Preço mínimo" /><span>até</span><input id="priceMax" type="number" min="0" step="0.01" placeholder="Até" aria-label="Preço máximo" /></div></fieldset>
+            <div class="available-filter"><span>Mostrar</span><div id="availabilityFilters" class="filter-list" role="group" aria-label="Disponibilidade"><button class="filter-chip is-active" type="button" data-availability="all" aria-pressed="true">Tudo</button><button class="filter-chip" type="button" data-availability="available" aria-pressed="false">Disponíveis</button></div></div>
+            <button class="apply-filters" id="applyCatalogFilters" type="button">Aplicar filtros</button>
+          </aside>
+          <div class="catalog-results">
+            <div class="catalog-toolbar"><nav class="catalog-category-tabs" id="categoryTabs" aria-label="Categorias de produtos"></nav><label class="sort-select-label">Ordenar<select id="sortSelect" aria-label="Ordenar produtos"><option value="featured">Em destaque</option><option value="recent" selected>Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label></div>
+            <div class="product-grid" id="productGrid" aria-live="polite"></div>
+            <div class="empty-search" id="emptySearch" hidden><span>✧</span><strong>Nenhum achado por aqui</strong><p>Tente mudar os filtros ou escolher outra coleção.</p><button class="text-link" id="clearFilters" type="button">Limpar filtros →</button></div>
+            <nav class="catalog-pagination" id="catalogPagination" aria-label="Páginas do catálogo"></nav>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer" id="rodape">
+      <div class="footer-main">
+        <nav class="footer-column" aria-label="A loja">
+          <h3>a loja</h3>
+          <a href="/catalogo">Todo o catálogo</a>
+          <a href="/catalogo?secao=produtos">Produtos lacrados</a>
+          <a href="/catalogo?secao=avulsas">Cartas avulsas</a>
+          <a href="/catalogo?secao=protecao">Proteção de cartas</a>
+        </nav>
+        <nav class="footer-column" aria-label="Ajuda">
+          <h3>ajuda</h3>
+          <button type="button" data-footer-account>Minha conta e pedidos</button>
+          <button type="button" data-footer-cart>Calcular o frete</button>
+          <a href="/#inicio">Voltar ao início</a>
+          <a href="/admin">Painel administrativo</a>
+        </nav>
+      </div>
+      <div class="footer-social-block">
+        <h3>vem falar com a gente</h3>
+        <div class="footer-social-icons" aria-label="Redes sociais da Akari Cards">
+          <a class="footer-social-icon" href="https://api.whatsapp.com/send/?phone=5592984297898&amp;text&amp;type=phone_number&amp;app_absent=0&amp;utm_source=ig" target="_blank" rel="noopener noreferrer" aria-label="Falar com a Akari Cards pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 11.7a8.3 8.3 0 0 1-12.3 7.2L4 20l1.2-4A8.3 8.3 0 1 1 20.4 11.7Z"/><path d="M9 8.5c.3-.5.6-.5.9-.5.2 0 .4 0 .6.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .7.5.9 1.2 1.5 2.1 1.9.3.1.5.1.7-.1l.7-.8c.2-.2.4-.2.7-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1.1-.7 1.4-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.6-1.8-1.2-1-2-2.3-2.2-3.2-.2-.8 0-1.4.4-2Z"/></svg></a>
+          <a class="footer-social-icon" href="https://www.instagram.com/akari.cards" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Akari Cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle class="social-dot" cx="17.5" cy="6.8" r="1"/></svg></a>
+          <a class="footer-social-icon" href="https://www.tiktok.com/@akaricards" target="_blank" rel="noopener noreferrer" aria-label="TikTok da Akari Cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.2a3.5 3.5 0 1 1-3-3.5"/><path d="M14 7c1 2 2.6 3.2 5 3.5"/></svg></a>
+        </div>
+        <small class="footer-social-note">WhatsApp · Instagram · TikTok</small>
+      </div>
+      <div class="footer-bottom">
+        <small>Akari Cards é uma loja independente de cartas e acessórios colecionáveis.</small>
+        <small class="copyright">© <span id="currentYear"></span> Akari Cards · Todos os direitos reservados.</small>
+      </div>
+      <!-- Antes de publicar, inserir CNPJ, endereço comercial e links oficiais de atendimento e redes sociais. -->
+    </footer>
+
+    <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+    <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+      <div class="drawer-header"><div><span class="eyebrow">SUA SELEÇÃO</span><h2 id="cartTitle">Sua sacola <span id="drawerCount">(0)</span></h2></div><button class="icon-button" id="closeCart" type="button" aria-label="Fechar sacola">×</button></div>
+      <div class="shipping-message" id="shippingMessage"></div>
+      <form class="shipping-calculator" id="shippingForm">
+        <label for="destinationZip">Calcular entrega pelo CEP</label>
+        <div class="shipping-input-row"><input id="destinationZip" name="postalCode" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required /><button type="submit" id="quoteButton">Calcular</button></div>
+        <div class="shipping-results" id="shippingResults" aria-live="polite"></div>
+      </form>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-empty" id="cartEmpty"><span class="empty-bag">♡</span><strong>Sua próxima descoberta<br />ainda está por aqui.</strong><p>Explore a loja e coloque seus favoritos na sacola.</p><button class="button button-dark" id="continueShopping" type="button">Explorar produtos</button></div>
+      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Continuar para pagamento <span aria-hidden="true">→</span></button><small class="checkout-note">Pagamento processado pela InfinitePay. Entre na sua conta para acompanhar o pedido.</small></div>
+    </aside>
+    <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
+      <div class="account-modal">
+        <button class="icon-button account-close" id="closeAccount" type="button" aria-label="Fechar">×</button>
+        <div id="authPanel">
+          <span class="eyebrow">SUA COLEÇÃO, DO SEU JEITO</span><h2 id="accountTitle">Acesse sua conta</h2>
+          <p class="account-intro">Entre para guardar seus dados e acompanhar seus pedidos.</p>
+          <form class="account-form" id="signInForm"><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label><button class="button button-dark" type="submit">Entrar</button></form>
+          <form class="account-form" id="signUpForm" hidden><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required /></label><button class="button button-dark" type="submit">Criar minha conta</button></form>
+          <button class="account-switch" id="switchAccountMode" type="button">Ainda não tem conta? <strong>Criar conta</strong></button>
+        </div>
+        <div id="profilePanel" hidden>
+          <span class="eyebrow">ÁREA DO CLIENTE</span><h2 id="profileGreeting">Meu perfil</h2>
+          <form class="account-form profile-form" id="profileForm"><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>Telefone<input name="phone" autocomplete="tel" /></label><label>CEP<input name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" /></label><label>Rua<input name="street" autocomplete="address-line1" /></label><label>Número<input name="address_number" autocomplete="address-line2" /></label><div class="profile-city-row"><label>Cidade<input name="city" autocomplete="address-level2" /></label><label>UF<input name="state" autocomplete="address-level1" maxlength="2" /></label></div><button class="button button-dark" type="submit">Salvar meus dados</button></form>
+          <div class="order-history"><h3>Meus pedidos</h3><div id="orderList"><p>Carregando pedidos…</p></div></div>
+          <button class="account-switch" id="signOutButton" type="button">Sair da conta</button>
+        </div>
+        <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

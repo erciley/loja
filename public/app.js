@@ -1,0 +1,669 @@
+import { products as starterProducts } from "./products.js";
+
+const supabaseSdkUrl = "https://esm.sh/@supabase/supabase-js@2";
+let supabase = null;
+let session = null;
+let currentUser = null;
+let activeFilter = "todos";
+let activeCollectionId = "";
+let activeProductCategory = "";
+let activeLanguage = "";
+let collections = [];
+let onlyAvailable = false;
+let priceFloor = null;
+let priceCeiling = null;
+let currentDetailProduct = null;
+let products = starterProducts.map(product => ({ ...product, catalogSection: product.catalogSection || (["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos"), isNew: product.isNew ?? (product.tagType === "new" || product.tag === "Novidade"), stock: null, imageUrl: "", active: true }));
+let sortMode = "recent";
+let currentPage = 1;
+const pageSize = 24;
+let shippingQuote = null;
+let selectedShipping = null;
+let toastTimer;
+
+const cart = loadCart();
+const grid = document.querySelector("#productGrid");
+const searchInput = document.querySelector("#searchInput");
+const filterButtons = [...document.querySelectorAll(".filter-chip[data-filter]")];
+const accountDialog = document.querySelector("#accountDialog");
+const accountMessage = document.querySelector("#accountMessage");
+const catalogPage = location.pathname.replace(/\/$/, "") === "/catalogo";
+const productPage = /^\/produto\/[a-z0-9-]+\/?$/i.test(location.pathname);
+const homePage = !catalogPage && !productPage;
+
+function setPageVisibility() {
+  document.body.classList.toggle("catalog-page", catalogPage);
+  document.querySelector("#headerSearch").hidden = productPage;
+  document.querySelector("#catalogo").hidden = !catalogPage;
+  for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
+    const element = document.querySelector(selector);
+    if (element) element.hidden = !homePage;
+  }
+}
+
+function loadCart() {
+  try { return JSON.parse(localStorage.getItem("colecao-viva-cart") || "{}"); }
+  catch { return {}; }
+}
+function saveCart() {
+  try { localStorage.setItem("colecao-viva-cart", JSON.stringify(cart)); }
+  catch { /* O carrinho permanece disponível nesta visita. */ }
+}
+function formatPrice(value) {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(value) || 0);
+}
+function safeText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+function productCard(product) {
+  const badge = product.tag ? `<span class="product-badge ${product.tagType ? `badge-${product.tagType}` : ""}">${safeText(product.tag)}</span>` : "";
+  const noStock = product.stock !== null && Number(product.stock) <= 0;
+  const stockLabel = product.stock === null || product.stock === undefined ? "" : noStock ? '<small class="stock-status is-empty">Esgotado</small>' : `<small class="stock-status">${Number(product.stock)} em estoque</small>`;
+  const artClass = product.imageUrl ? "product-art has-photo" : "product-art";
+  const image = product.imageUrl ? `<img class="product-photo" src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" loading="lazy" />` : `<span class="art-glow"></span><div class="product-object"><span class="object-kind">AKARI CARDS</span><b class="object-mark">${safeText(product.mark)}</b><span class="object-name">${safeText(product.name.split(" · ")[0].toUpperCase())}</span><small class="object-kind">SÉRIE 01</small></div>`;
+  const productHref = `/produto/${encodeURIComponent(product.id)}`;
+  const condition = product.catalogSection === "avulsas" && product.condition ? `<small class="product-condition">Condição declarada: ${safeText(product.condition)}</small>` : "";
+  const language = ({ ja: "🇯🇵", pt: "🇧🇷", zh: "🇨🇳" })[product.language] || "";
+  return `<article class="product-card"><a class="${artClass} product-art-link" href="${productHref}" aria-label="Ver ${safeText(product.name)}" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}">${badge}${image}<span class="brilho-holo" aria-hidden="true"></span><span class="product-open-label">Ver produto ↗</span></a><div class="product-info"><span class="product-category">${safeText(product.categoryLabel)}${language ? ` <span class="product-language-flag" aria-label="Idioma do item">${language}</span>` : ""}</span><h3 class="product-name"><a class="product-title-link" href="${productHref}">${safeText(product.name)}</a></h3>${condition}<div class="product-bottom"><div class="product-price">${formatPrice(product.price)}<small>ou em até 3x no cartão</small>${stockLabel}</div><button class="add-button" type="button" data-add="${safeText(product.id)}" aria-label="Adicionar ${safeText(product.name)} à sacola" ${noStock ? "disabled" : ""}>${noStock ? "Esgotado" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> Adicionar'}</button></div></div></article>`;
+}
+function renderProducts() {
+  const query = `${searchInput.value} ${document.querySelector("#catalogSearchInput").value}`.trim().toLocaleLowerCase("pt-BR");
+  const collectionFilter = document.querySelector("#collectionFilterSelect").value || activeCollectionId;
+  let visible = products.filter(product => {
+    const matchesCategory = activeFilter === "todos" || (activeFilter === "novidades" ? product.isNew : ["produtos", "avulsas", "protecao"].includes(activeFilter) ? product.catalogSection === activeFilter : product.category === activeFilter);
+    const matchesCollection = !collectionFilter || product.collectionId === collectionFilter;
+    const matchesSearch = !query || `${product.name} ${product.categoryLabel}`.toLocaleLowerCase("pt-BR").includes(query);
+    const matchesPrice = (priceFloor === null || Number(product.price) >= priceFloor) && (priceCeiling === null || Number(product.price) <= priceCeiling);
+    const matchesAvailability = !onlyAvailable || product.stock === null || product.stock === undefined || Number(product.stock) > 0;
+    const matchesProductCategory = !activeProductCategory || product.categoryLabel === activeProductCategory;
+    const matchesLanguage = !activeLanguage || product.language === activeLanguage;
+    return product.active !== false && matchesCategory && matchesCollection && matchesSearch && matchesPrice && matchesAvailability && matchesProductCategory && matchesLanguage;
+  });
+  if (sortMode === "price-asc") visible = [...visible].sort((a, b) => a.price - b.price);
+  else if (sortMode === "price-desc") visible = [...visible].sort((a, b) => b.price - a.price);
+  else if (sortMode === "recent") visible = [...visible].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || Number(b.sortOrder || 0) - Number(a.sortOrder || 0));
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+  currentPage = Math.min(currentPage, pageCount);
+  grid.innerHTML = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(productCard).join("");
+  document.querySelector("#emptySearch").hidden = visible.length > 0;
+  document.querySelector("#resultCount").textContent = `${visible.length} ${visible.length === 1 ? "produto" : "produtos"}`;
+  document.querySelector("#sidebarProductCount").textContent = visible.length;
+  document.querySelector("#homeCatalogCount").textContent = `(${products.filter(product => product.active !== false).length})`;
+  renderCategoryTabs();
+  renderPagination(visible.length, pageCount);
+  renderHomeSections();
+}
+function renderCategoryTabs() {
+  const holder = document.querySelector("#categoryTabs");
+  const matchesSection = product => activeFilter === "todos" || (activeFilter === "novidades" ? product.isNew : product.catalogSection === activeFilter);
+  const options = new Map();
+  products.filter(product => product.active !== false && matchesSection(product)).forEach(product => {
+    const name = product.categoryLabel || product.category;
+    if (name) options.set(name, (options.get(name) || 0) + 1);
+  });
+  const total = products.filter(product => product.active !== false && matchesSection(product)).length;
+  holder.innerHTML = `<button class="catalog-category-tab ${activeProductCategory ? "" : "is-active"}" type="button" data-product-category="" aria-pressed="${!activeProductCategory}">Tudo <span>${total}</span></button>${[...options].map(([name, count]) => `<button class="catalog-category-tab ${activeProductCategory === name ? "is-active" : ""}" type="button" data-product-category="${safeText(name)}" aria-pressed="${activeProductCategory === name}">${safeText(name)} <span>${count}</span></button>`).join("")}`;
+}
+function renderPagination(total, pageCount) {
+  const holder = document.querySelector("#catalogPagination");
+  if (pageCount <= 1) { holder.innerHTML = ""; return; }
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+  holder.innerHTML = `<button class="pagination-arrow" type="button" data-page="${Math.max(1, currentPage - 1)}" aria-label="Página anterior" ${currentPage === 1 ? "disabled" : ""}>‹</button>${pages.map(page => `<button class="pagination-number ${page === currentPage ? "is-active" : ""}" type="button" data-page="${page}" aria-current="${page === currentPage ? "page" : "false"}">${page}</button>`).join("")}<button class="pagination-arrow" type="button" data-page="${Math.min(pageCount, currentPage + 1)}" aria-label="Próxima página" ${currentPage === pageCount ? "disabled" : ""}>›</button><small>Página ${currentPage} de ${pageCount} · ${total} produtos</small>`;
+}
+function renderHomeSections() {
+  const sections = [
+    ["novidades", "#homeNovidades", product => product.isNew],
+    ["avulsas", "#homeAvulsas", product => product.catalogSection === "avulsas"],
+    ["protecao", "#homeProtecao", product => product.catalogSection === "protecao"],
+    ["explorar", "#homeExplorar", product => product.catalogSection === "produtos"]
+  ];
+  for (const [name, selector, predicate] of sections) {
+    const items = products.filter(product => predicate(product) && product.active !== false);
+    document.querySelector(selector).innerHTML = items.map(productCard).join("");
+    document.querySelector(`[data-home-section="${name}"]`).hidden = items.length === 0;
+    const nextButton = document.querySelector(`[data-showcase-next="${selector.slice(1)}"]`);
+    const visibleCards = window.matchMedia("(max-width: 680px)").matches ? 2 : selector === "#homeAvulsas" ? 5 : 4;
+    if (nextButton) nextButton.hidden = items.length <= visibleCards;
+  }
+}
+function renderCollectionFilters() {
+  const select = document.querySelector("#collectionFilterSelect");
+  const selected = activeCollectionId || select.value;
+  select.innerHTML = `<option value="">Todas as coleções</option>${collections.map(collection => `<option value="${safeText(collection.id)}">${safeText(collection.name)}</option>`).join("")}`;
+  select.value = collections.some(collection => collection.id === selected) ? selected : "";
+}
+function setCollection(collectionId) {
+  activeCollectionId = collectionId;
+  activeFilter = "todos";
+  activeProductCategory = "";
+  currentPage = 1;
+  filterButtons.forEach(button => {
+    const active = button.dataset.filter === "todos";
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  document.querySelector("#collectionFilterSelect").value = collectionId;
+  renderCollectionFilters();
+  renderProducts();
+}
+function renderProductDetail() {
+  const productPath = location.pathname.match(/^\/produto\/([a-z0-9-]+)\/?$/i);
+  if (!productPath) return;
+  const page = document.querySelector("#productDetailPage");
+  page.hidden = false;
+  for (const selector of [".promo-carousel", ".benefits", ".home-showcases", "#catalogo", ".collection-banner", ".about-strip"]) {
+    const element = document.querySelector(selector);
+    if (element) element.hidden = true;
+  }
+  currentDetailProduct = products.find(product => product.id === decodeURIComponent(productPath[1])) || null;
+  if (!currentDetailProduct) {
+    document.querySelector("#detailName").textContent = "Produto não encontrado";
+    document.querySelector("#detailDescription").textContent = "Confira o catálogo para ver os produtos disponíveis.";
+    document.querySelector("#detailMedia").innerHTML = "";
+    document.querySelector("#detailAdd").disabled = true;
+    return;
+  }
+  const product = currentDetailProduct;
+  const collection = collections.find(item => item.id === product.collectionId);
+  document.querySelector("#detailBreadcrumbName").textContent = product.name;
+  const collectionLink = document.querySelector("#detailCollectionLink");
+  collectionLink.textContent = collection?.name || "Catálogo";
+  collectionLink.href = collection ? `/catalogo?colecao=${encodeURIComponent(collection.slug)}` : "/catalogo";
+  document.querySelector("#detailCategory").textContent = `${product.categoryLabel || "Produto"}${product.condition ? ` · Condição ${product.condition}` : ""}`;
+  document.querySelector("#detailName").textContent = product.name;
+  document.querySelector("#detailPrice").textContent = formatPrice(product.price);
+  document.querySelector("#detailDescription").textContent = product.description || "Um item selecionado para completar sua coleção. Confira os detalhes e calcule o frete na sacola.";
+  const stock = product.stock;
+  document.querySelector("#detailAvailability").textContent = stock === null || stock === undefined ? "Consulte disponibilidade" : stock > 0 ? `${stock} unidade(s) disponível(is)` : "Esgotado";
+  const quantity = document.querySelector("#detailQuantity");
+  quantity.max = stock === null || stock === undefined ? "30" : String(Math.max(1, stock));
+  quantity.value = stock === 0 ? "1" : "1";
+  const detailImage = product.imageUrl ? `<img src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" />` : `<div class="detail-placeholder" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}"><span>${safeText(product.mark || "✦")}</span></div>`;
+  document.querySelector("#detailMedia").innerHTML = detailImage;
+  const addButton = document.querySelector("#detailAdd");
+  addButton.disabled = Number(stock) === 0;
+  addButton.textContent = Number(stock) === 0 ? "Esgotado" : "Adicionar à sacola ＋";
+}
+async function refreshStoreData() {
+  try {
+    const response = await fetch("/api/products");
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result.products)) { products = result.products; renderProducts(); renderCart(); renderProductDetail(); }
+    }
+  } catch { /* Os produtos de demonstração permanecem visíveis se o servidor estiver fora do ar. */ }
+  try {
+    const response = await fetch("/api/collections");
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result.collections)) { collections = result.collections; renderCollectionFilters(); renderProducts(); renderProductDetail(); }
+    }
+  } catch { /* O catálogo continua disponível sem filtros por coleção. */ }
+  try {
+    const response = await fetch("/api/banners");
+    if (response.ok) {
+      const result = await response.json();
+      if (Array.isArray(result.banners)) {
+        document.querySelectorAll("[data-fallback-banner]").forEach(slide => slide.remove());
+        slideElements = [...document.querySelectorAll(".promo-slide")];
+        addManagedBanners(result.banners);
+      }
+    }
+  } catch { /* Os banners em destaque do HTML continuam disponíveis. */ }
+  const params = new URLSearchParams(location.search);
+  const requestedQuery = params.get("q") || "";
+  if (catalogPage && requestedQuery) {
+    searchInput.value = requestedQuery;
+    document.querySelector("#catalogSearchInput").value = requestedQuery;
+    currentPage = 1;
+    renderProducts();
+  }
+  const requestedSection = params.get("secao");
+  if (catalogPage && ["todos", "produtos", "avulsas", "protecao", "novidades"].includes(requestedSection)) setFilter(requestedSection);
+  const requestedCollection = params.get("colecao");
+  const collection = collections.find(item => item.slug === requestedCollection);
+  if (collection && catalogPage) setCollection(collection.id);
+}
+function showToast(message) {
+  const toast = document.querySelector("#toast");
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
+}
+function addToCart(product, quantity = 1) {
+  if (!product) return;
+  const nextQuantity = Number(cart[product.id] || 0) + Math.max(1, Math.floor(Number(quantity) || 1));
+  if (product.stock !== null && product.stock !== undefined && nextQuantity > Number(product.stock)) return showToast(`Disponível: ${Number(product.stock)} unidade(s).`);
+  cart[product.id] = nextQuantity;
+  resetShipping(); saveCart(); renderCart();
+  showToast("Adicionado à sua sacola ✦");
+}
+function cartLines() {
+  return Object.entries(cart).map(([id, quantity]) => ({ product: products.find(item => item.id === id), quantity: Number(quantity) })).filter(line => line.product && line.quantity > 0);
+}
+function cartSubtotal() {
+  return cartLines().reduce((sum, line) => sum + line.product.price * line.quantity, 0);
+}
+function cartQuantity() {
+  return cartLines().reduce((sum, line) => sum + line.quantity, 0);
+}
+function resetShipping() {
+  shippingQuote = null;
+  selectedShipping = null;
+  document.querySelector("#shippingResults").innerHTML = "";
+  document.querySelector("#shippingTotalRow").hidden = true;
+}
+function renderCart() {
+  const lines = cartLines();
+  const quantity = cartQuantity();
+  document.querySelector("#cartCount").textContent = quantity;
+  document.querySelector("#drawerCount").textContent = `(${quantity})`;
+  document.querySelector("#cartItems").innerHTML = lines.map(({ product, quantity: count }) => `<div class="cart-line"><div class="cart-thumb" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}" aria-hidden="true">${product.imageUrl ? `<img src="${safeText(product.imageUrl)}" alt="" />` : safeText(product.mark)}</div><div class="cart-line-info"><strong>${safeText(product.name)}</strong><small>${formatPrice(product.price)} cada</small><div class="quantity-control"><button type="button" data-quantity="${safeText(product.id)}" data-delta="-1" aria-label="Diminuir quantidade">−</button><span>${count}</span><button type="button" data-quantity="${safeText(product.id)}" data-delta="1" aria-label="Aumentar quantidade" ${product.stock !== null && count >= product.stock ? "disabled" : ""}>+</button></div></div><span class="line-price">${formatPrice(product.price * count)}</span></div>`).join("");
+  document.querySelector("#cartEmpty").hidden = quantity > 0;
+  document.querySelector("#cartItems").hidden = quantity === 0;
+  document.querySelector("#drawerFooter").hidden = quantity === 0;
+  document.querySelector("#cartSubtotal").textContent = formatPrice(cartSubtotal());
+  const total = cartSubtotal() + (selectedShipping?.price || 0);
+  document.querySelector("#cartTotal").textContent = formatPrice(total);
+  document.querySelector("#shippingTotalRow").hidden = !selectedShipping;
+  if (selectedShipping) document.querySelector("#shippingCost").textContent = formatPrice(selectedShipping.price);
+  document.querySelector("#shippingMessage").textContent = selectedShipping
+    ? `${selectedShipping.name} · ${selectedShipping.days ? `${selectedShipping.days} dia(s) úteis` : "prazo da transportadora"}`
+    : "Informe o CEP de entrega para consultar transportadoras e prazos.";
+}
+function openCart() {
+  document.querySelector("#cartBackdrop").hidden = false;
+  const drawer = document.querySelector("#cartDrawer");
+  drawer.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => drawer.classList.add("is-open"));
+  document.body.style.overflow = "hidden";
+  document.querySelector("#closeCart").focus();
+}
+function closeCart() {
+  const drawer = document.querySelector("#cartDrawer");
+  drawer.classList.remove("is-open");
+  drawer.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  setTimeout(() => { document.querySelector("#cartBackdrop").hidden = true; }, 280);
+  document.querySelector("#openCart").focus();
+}
+function setFilter(filter) {
+  activeFilter = filter;
+  activeCollectionId = "";
+  activeProductCategory = "";
+  activeLanguage = "";
+  currentPage = 1;
+  document.querySelectorAll("[data-language-filter]").forEach(button => {
+    const active = button.dataset.languageFilter === "";
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  document.querySelector("#collectionFilterSelect").value = "";
+  renderCollectionFilters();
+  filterButtons.forEach(button => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+  renderProducts();
+}
+
+async function initializeAuth() {
+  try {
+    const response = await fetch("/api/config");
+    const config = await response.json();
+    if (config.authReady) {
+      const { createClient } = await import(supabaseSdkUrl);
+      supabase = createClient(config.supabaseUrl, config.supabaseKey);
+      const result = await supabase.auth.getSession();
+      session = result.data.session;
+      currentUser = session?.user || null;
+      supabase.auth.onAuthStateChange((_event, nextSession) => {
+        session = nextSession;
+        currentUser = nextSession?.user || null;
+        updateAccountButtons();
+        if (accountDialog.open && currentUser) showProfile();
+      });
+    }
+  } catch { /* As telas seguem abertas e mostram que falta configurar o servidor. */ }
+  updateAccountButtons();
+}
+function updateAccountButtons() {
+  const name = currentUser?.user_metadata?.full_name?.split(" ")[0];
+  document.querySelector("#openAccount").textContent = currentUser ? (name || "Minha conta") : "Entrar";
+  document.querySelector("#createAccount").hidden = Boolean(currentUser);
+}
+function setAccountMessage(message, isError = false) {
+  accountMessage.textContent = message;
+  accountMessage.classList.toggle("is-error", isError);
+}
+function openAccount(mode = "signin") {
+  accountDialog.showModal();
+  setAccountMessage("");
+  if (currentUser) showProfile();
+  else showAuth(mode);
+}
+function showAuth(mode) {
+  document.querySelector("#authPanel").hidden = false;
+  document.querySelector("#profilePanel").hidden = true;
+  const isSignup = mode === "signup";
+  document.querySelector("#signInForm").hidden = isSignup;
+  document.querySelector("#signUpForm").hidden = !isSignup;
+  document.querySelector("#accountTitle").textContent = isSignup ? "Crie sua conta" : "Acesse sua conta";
+  document.querySelector("#switchAccountMode").innerHTML = isSignup ? 'Já tem conta? <strong>Entrar</strong>' : 'Ainda não tem conta? <strong>Criar conta</strong>';
+  if (!supabase) setAccountMessage("A conexão de contas ainda precisa ser configurada no servidor.", true);
+}
+async function showProfile() {
+  document.querySelector("#authPanel").hidden = true;
+  document.querySelector("#profilePanel").hidden = false;
+  document.querySelector("#profileGreeting").textContent = `Olá, ${currentUser?.user_metadata?.full_name?.split(" ")[0] || "colecionador"}`;
+  setAccountMessage("");
+  if (!supabase || !currentUser) return;
+  const { data } = await supabase.from("profiles").select("full_name,phone,postal_code,street,address_number,city,state").eq("id", currentUser.id).maybeSingle();
+  if (data) for (const [key, value] of Object.entries(data)) {
+    const field = document.querySelector(`#profileForm [name="${key}"]`);
+    if (field) field.value = value || "";
+  }
+  loadOrders();
+}
+async function loadOrders() {
+  const list = document.querySelector("#orderList");
+  if (!session?.access_token) { list.innerHTML = "<p>Entre para ver seus pedidos.</p>"; return; }
+  list.innerHTML = "<p>Carregando pedidos…</p>";
+  try {
+    const response = await fetch("/api/orders", { headers: { Authorization: `Bearer ${session.access_token}` } });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não consegui carregar os pedidos.");
+    if (!result.orders.length) { list.innerHTML = "<p>Você ainda não tem pedidos.</p>"; return; }
+    list.innerHTML = result.orders.map(order => `<article class="order-card"><div><strong>Pedido ${safeText(order.id.slice(0, 8).toUpperCase())}</strong><small>${new Date(order.created_at).toLocaleDateString("pt-BR")} · ${safeText(order.status)}</small></div><b>${formatPrice(order.total)}</b></article>`).join("");
+  } catch (error) { list.innerHTML = `<p>${safeText(error.message)}</p>`; }
+}
+function cleanZip(value) { return String(value || "").replace(/\D/g, "").slice(0, 8); }
+function showShippingOptions(result) {
+  const options = result.options || [];
+  const holder = document.querySelector("#shippingResults");
+  if (!options.length) { holder.innerHTML = "<p class=shipping-error>Nenhuma opção de entrega disponível.</p>"; return; }
+  holder.innerHTML = `<p class="shipping-result-title">${options.length} opções de entrega</p>${options.map(option => `<label class="shipping-option"><input type="radio" name="shippingOption" value="${safeText(option.serviceId)}" data-price="${Number(option.price)}" data-name="${safeText(`${option.company} · ${option.serviceName}`)}" data-days="${Number(option.deliveryDays)}" /><span><strong>${safeText(option.company)} · ${safeText(option.serviceName)}</strong><small>${option.deliveryDays ? `${option.deliveryDays} dia(s) úteis` : "Prazo informado pela transportadora"}</small></span><b>${formatPrice(option.price)}</b></label>`).join("")}`;
+}
+
+document.querySelector("#currentYear").textContent = new Date().getFullYear();
+setPageVisibility();
+renderProducts();
+renderCart();
+renderProductDetail();
+const authReady = initializeAuth();
+refreshStoreData();
+
+filterButtons.forEach(button => button.addEventListener("click", () => setFilter(button.dataset.filter)));
+searchInput.addEventListener("input", () => { document.querySelector("#catalogSearchInput").value = searchInput.value; currentPage = 1; renderProducts(); });
+searchInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !catalogPage) {
+    event.preventDefault();
+    const query = searchInput.value.trim();
+    location.assign(`/catalogo${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+  }
+});
+document.querySelector("#catalogSearchInput").addEventListener("input", event => { searchInput.value = event.currentTarget.value; currentPage = 1; renderProducts(); });
+document.querySelector("#collectionFilterSelect").addEventListener("change", event => setCollection(event.currentTarget.value));
+document.querySelector("#categoryTabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-product-category]");
+  if (!button) return;
+  activeProductCategory = button.dataset.productCategory;
+  currentPage = 1;
+  renderProducts();
+});
+document.querySelector("#languageFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-language-filter]");
+  if (!button) return;
+  activeLanguage = button.dataset.languageFilter;
+  currentPage = 1;
+  document.querySelectorAll("[data-language-filter]").forEach(option => {
+    const active = option === button;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-pressed", String(active));
+  });
+  renderProducts();
+});
+document.querySelector("#availabilityFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-availability]");
+  if (!button) return;
+  onlyAvailable = button.dataset.availability === "available";
+  currentPage = 1;
+  document.querySelectorAll("[data-availability]").forEach(option => {
+    const active = option === button;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-pressed", String(active));
+  });
+  renderProducts();
+});
+document.querySelector("#applyCatalogFilters").addEventListener("click", () => {
+  const minimum = Number(document.querySelector("#priceMin").value);
+  const maximum = Number(document.querySelector("#priceMax").value);
+  priceFloor = document.querySelector("#priceMin").value === "" ? null : minimum;
+  priceCeiling = document.querySelector("#priceMax").value === "" ? null : maximum;
+  currentPage = 1;
+  renderProducts();
+});
+function handleAddProductClick(event) {
+  const button = event.target.closest("[data-add]");
+  if (!button) return;
+  const product = products.find(item => item.id === button.dataset.add);
+  addToCart(product, 1);
+}
+grid.addEventListener("click", handleAddProductClick);
+document.querySelector("#vitrines").addEventListener("click", handleAddProductClick);
+document.querySelectorAll("[data-nav-section]").forEach(link => link.addEventListener("click", () => {
+  const section = link.dataset.navSection;
+  if (["todos", "produtos", "avulsas", "protecao", "novidades"].includes(section)) setFilter(section === "novidades" ? "todos" : section);
+}));
+document.querySelectorAll("[data-showcase-next]").forEach(button => button.addEventListener("click", () => {
+  const track = document.getElementById(button.dataset.showcaseNext);
+  if (track) track.scrollBy({ left: track.clientWidth * 0.82, behavior: "smooth" });
+}));
+document.querySelectorAll("[data-home-filter]").forEach(link => link.addEventListener("click", () => setFilter(link.dataset.homeFilter)));
+document.querySelector("#detailAdd").addEventListener("click", () => addToCart(currentDetailProduct, document.querySelector("#detailQuantity").value));
+document.querySelector("#cartItems").addEventListener("click", event => {
+  const button = event.target.closest("[data-quantity]");
+  if (!button) return;
+  const id = button.dataset.quantity;
+  const product = products.find(item => item.id === id);
+  if (Number(button.dataset.delta) > 0 && product?.stock !== null && Number(cart[id] || 0) >= Number(product.stock)) return showToast("Você chegou à quantidade disponível.");
+  cart[id] = (cart[id] || 0) + Number(button.dataset.delta);
+  if (cart[id] <= 0) delete cart[id];
+  resetShipping(); saveCart(); renderCart();
+});
+document.querySelector("#shippingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!cartQuantity()) return showToast("Coloque produtos na sacola primeiro.");
+  const postalCode = cleanZip(document.querySelector("#destinationZip").value);
+  const button = document.querySelector("#quoteButton");
+  const resultHolder = document.querySelector("#shippingResults");
+  if (postalCode.length !== 8) { resultHolder.innerHTML = "<p class=shipping-error>Digite um CEP válido com 8 números.</p>"; return; }
+  button.disabled = true; button.textContent = "Consultando…";
+  resultHolder.innerHTML = "<p>Consultando opções de entrega…</p>";
+  selectedShipping = null; shippingQuote = null; renderCart();
+  try {
+    const response = await fetch("/api/shipping/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postalCode, items: cartLines().map(line => ({ id: line.product.id, quantity: line.quantity })) }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não consegui consultar o frete.");
+    shippingQuote = result;
+    showShippingOptions(result);
+  } catch (error) {
+    resultHolder.innerHTML = `<p class="shipping-error">${safeText(error.message)}</p>`;
+  } finally { button.disabled = false; button.textContent = "Calcular"; }
+});
+document.querySelector("#shippingResults").addEventListener("change", event => {
+  const input = event.target.closest('input[name="shippingOption"]');
+  if (!input || !shippingQuote) return;
+  selectedShipping = { quoteId: shippingQuote.quoteId, serviceId: input.value, price: Number(input.dataset.price), name: input.dataset.name, days: Number(input.dataset.days) };
+  renderCart();
+});
+document.querySelector("#openCart").addEventListener("click", openCart);
+document.querySelector("#closeCart").addEventListener("click", closeCart);
+document.querySelector("#cartBackdrop").addEventListener("click", closeCart);
+document.querySelector("#continueShopping").addEventListener("click", closeCart);
+document.querySelector("#sortSelect").addEventListener("change", event => {
+  sortMode = event.currentTarget.value;
+  currentPage = 1;
+  renderProducts();
+});
+document.querySelector("#catalogPagination").addEventListener("click", event => {
+  const button = event.target.closest("[data-page]");
+  if (!button) return;
+  currentPage = Number(button.dataset.page) || 1;
+  renderProducts();
+  document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("#clearFilters").addEventListener("click", () => {
+  searchInput.value = "";
+  document.querySelector("#catalogSearchInput").value = "";
+  document.querySelector("#priceMin").value = "";
+  document.querySelector("#priceMax").value = "";
+  onlyAvailable = false;
+  activeLanguage = "";
+  setFilter("todos");
+  document.querySelector('[data-availability="all"]').click();
+});
+document.querySelectorAll("[data-nav-filter], [data-banner-filter]").forEach(link => link.addEventListener("click", () => setFilter(link.dataset.navFilter || link.dataset.bannerFilter)));
+
+document.querySelector("#openAccount").addEventListener("click", () => openAccount());
+document.querySelector("#createAccount").addEventListener("click", () => openAccount("signup"));
+document.querySelectorAll("[data-footer-account]").forEach(button => button.addEventListener("click", () => openAccount()));
+document.querySelectorAll("[data-footer-cart]").forEach(button => button.addEventListener("click", () => openCart()));
+document.querySelector("#closeAccount").addEventListener("click", () => accountDialog.close());
+document.querySelector("#switchAccountMode").addEventListener("click", () => showAuth(document.querySelector("#signInForm").hidden ? "signin" : "signup"));
+accountDialog.addEventListener("click", event => { if (event.target === accountDialog) accountDialog.close(); });
+document.querySelector("#signInForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!supabase) return showAuth("signin");
+  const form = new FormData(event.currentTarget);
+  const { error } = await supabase.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") });
+  if (error) setAccountMessage(error.message, true); else setAccountMessage("Você entrou na sua conta.");
+});
+document.querySelector("#signUpForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!supabase) return showAuth("signup");
+  const form = new FormData(event.currentTarget);
+  const { data, error } = await supabase.auth.signUp({ email: form.get("email"), password: form.get("password"), options: { data: { full_name: form.get("full_name") } } });
+  if (error) setAccountMessage(error.message, true);
+  else if (data.session) setAccountMessage("Conta criada. Seus dados já estão salvos.");
+  else setAccountMessage("Conta criada. Confira seu e-mail para confirmar o cadastro.");
+});
+document.querySelector("#profileForm").addEventListener("submit", async event => {
+  event.preventDefault(); if (!supabase || !currentUser) return;
+  const form = new FormData(event.currentTarget);
+  const values = Object.fromEntries(["full_name", "phone", "postal_code", "street", "address_number", "city", "state"].map(key => [key, String(form.get(key) || "").trim()]));
+  const { error } = await supabase.from("profiles").update(values).eq("id", currentUser.id);
+  if (error) setAccountMessage(error.message, true);
+  else { setAccountMessage("Dados salvos no seu perfil."); document.querySelector("#destinationZip").value = values.postal_code; }
+});
+document.querySelector("#signOutButton").addEventListener("click", async () => { if (supabase) await supabase.auth.signOut(); accountDialog.close(); });
+document.querySelector("#checkoutButton").addEventListener("click", async () => {
+  if (!cartQuantity()) return;
+  if (!currentUser || !session) { closeCart(); openAccount("signin"); setAccountMessage("Entre ou crie sua conta para acompanhar este pedido."); return; }
+  if (!selectedShipping) return showToast("Calcule e escolha uma opção de entrega.");
+  const button = document.querySelector("#checkoutButton");
+  button.disabled = true; button.textContent = "Abrindo pagamento…";
+  try {
+    const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ items: cartLines().map(line => ({ id: line.product.id, quantity: line.quantity })), quoteId: selectedShipping.quoteId, serviceId: selectedShipping.serviceId }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não consegui iniciar o pagamento.");
+    window.location.assign(result.checkoutUrl);
+  } catch (error) { showToast(error.message); }
+  finally { button.disabled = false; button.innerHTML = 'Continuar para pagamento <span aria-hidden="true">→</span>'; }
+});
+
+let slideElements = [...document.querySelectorAll(".promo-slide")];
+let slideDots = [...document.querySelectorAll("#slideDots button")];
+let activeSlide = 0;
+let slidesPaused = false;
+function showSlide(index) {
+  if (!slideElements.length) return;
+  activeSlide = (index + slideElements.length) % slideElements.length;
+  slideElements.forEach((slide, i) => slide.classList.toggle("is-active", i === activeSlide));
+  slideDots.forEach((dot, i) => dot.classList.toggle("is-active", i === activeSlide));
+  document.querySelector(".promo-carousel").classList.toggle("mobile-image-active", slideElements[activeSlide]?.classList.contains("has-mobile-image") || false);
+}
+document.querySelector("#previousSlide").addEventListener("click", () => showSlide(activeSlide - 1));
+document.querySelector("#nextSlide").addEventListener("click", () => showSlide(activeSlide + 1));
+function bindSlideDots() { slideDots = [...document.querySelectorAll("#slideDots button")]; slideDots.forEach((dot, i) => { dot.onclick = () => showSlide(i); }); }
+bindSlideDots();
+function addManagedBanners(banners) {
+  const track = document.querySelector("#promoTrack");
+  const dots = document.querySelector("#slideDots");
+  for (const banner of banners) {
+    if (!banner.imageUrl || track.querySelector(`[data-managed-banner="${CSS.escape(String(banner.id))}"]`)) continue;
+    const slide = document.createElement("article");
+    slide.className = "promo-slide promo-image-slide";
+    slide.dataset.managedBanner = String(banner.id);
+    if (banner.mobileImageUrl) slide.classList.add("has-mobile-image");
+    const link = document.createElement("a");
+    link.className = "promo-image-link";
+    let destination = banner.collectionSlug ? `/catalogo?colecao=${encodeURIComponent(banner.collectionSlug)}` : String(banner.linkUrl || "/catalogo");
+    if (destination === "#catalogo") destination = "/catalogo";
+    link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "/catalogo";
+    link.setAttribute("aria-label", `Ver destaque: ${banner.title || "Akari Cards"}`);
+    const picture = document.createElement("picture");
+    picture.className = "promo-image-picture";
+    if (banner.mobileImageUrl) {
+      const mobileSource = document.createElement("source");
+      mobileSource.media = "(max-width: 640px)";
+      mobileSource.srcset = banner.mobileImageUrl;
+      picture.append(mobileSource);
+    }
+    const image = document.createElement("img");
+    image.src = banner.imageUrl;
+    image.alt = banner.altText || banner.title || "Banner da Akari Cards";
+    image.loading = "lazy";
+    picture.append(image); link.append(picture); slide.append(link); track.append(slide);
+    const dot = document.createElement("button");
+    dot.type = "button"; dot.setAttribute("aria-label", `Banner ${slideElements.length + 1}: ${banner.title || "destaque"}`);
+    dots.append(dot);
+    slideElements = [...document.querySelectorAll(".promo-slide")];
+  }
+  slideElements = [...document.querySelectorAll(".promo-slide")];
+  bindSlideDots();
+  document.querySelector(".promo-carousel").hidden = !homePage || slideElements.length === 0;
+  document.querySelectorAll(".carousel-arrow, .carousel-controls").forEach(control => { control.hidden = slideElements.length <= 1; });
+  if (slideElements.length) showSlide(Math.min(activeSlide, slideElements.length - 1));
+}
+document.querySelector("#toggleSlides").addEventListener("click", event => {
+  slidesPaused = !slidesPaused;
+  event.currentTarget.textContent = slidesPaused ? "▶" : "Ⅱ";
+  event.currentTarget.setAttribute("aria-label", slidesPaused ? "Retomar banners" : "Pausar banners");
+});
+setInterval(() => { if (!slidesPaused && !document.hidden) showSlide(activeSlide + 1); }, 6000);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.querySelector("#cartDrawer").classList.contains("is-open")) closeCart();
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (catalogPage) searchInput.focus(); else location.assign("/catalogo"); }
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get("integration") === "connected") showToast("Melhor Envio conectado à loja.");
+if (params.has("integration")) history.replaceState({}, "", location.pathname);
+if (params.has("pagamento")) authReady.then(() => confirmPaymentReturn(params));
+
+async function confirmPaymentReturn(query) {
+  const orderNsu = query.get("order_nsu");
+  const transactionNsu = query.get("transaction_nsu");
+  const slug = query.get("slug");
+  if (!orderNsu || !transactionNsu || !slug || !session?.access_token) {
+    showToast("Você voltou da InfinitePay. O pedido aparecerá após a confirmação.");
+    history.replaceState({}, "", location.pathname);
+    return;
+  }
+  try {
+    const response = await fetch("/api/orders/confirm-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ order_nsu: orderNsu, transaction_nsu: transactionNsu, slug })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não consegui confirmar o pagamento.");
+    if (result.paid) {
+      Object.keys(cart).forEach(id => delete cart[id]);
+      saveCart(); renderCart();
+      showToast("Pagamento confirmado pela InfinitePay. Pedido salvo na sua conta.");
+    } else showToast("O pagamento ainda está sendo confirmado. Confira em Meus pedidos.");
+  } catch (error) { showToast(error.message); }
+  finally { history.replaceState({}, "", location.pathname); }
+}
