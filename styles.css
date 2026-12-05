@@ -38,27 +38,27 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .cloud-h{top:59%;left:-190px;transform:scale(.52);opacity:.31;animation-duration:88s;animation-delay:-66s}
 .cloud-i{top:76%;left:-230px;transform:scale(.4);opacity:.27;animation-duration:92s;animation-delay:-32s}
 .cloud-j{top:31%;left:-290px;transform:scale(.31);opacity:.25;animation-duration:103s;animation-delay:-78s}
-.site-footer{position:relative;isolation:isolate;display:block;overflow:hidden;padding:48px 24px 22px;border:0;background:#281442;color:#f5edcf}
-.site-footer::before{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:76px;background:url("sakura-branch-divider.svg") left top/240px 76px repeat-x}
+.site-footer{position:relative;isolation:isolate;display:block;overflow:hidden;padding:48px 24px 22px;border:0;background:#315d22;color:#f5edcf}
+.site-footer::before{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:76px;background:url("pixel-grass-divider.svg") left top/96px 76px repeat-x;image-rendering:pixelated}
 .footer-main,.footer-social-block,.footer-bottom{position:relative;z-index:1}
 .footer-main{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:48px;align-items:start}
 .footer-brand-block{max-width:270px}
 .footer-logo{display:inline-flex;align-items:center}
 .footer-logo img{display:block;width:min(100%,250px);height:auto;object-fit:contain;filter:drop-shadow(0 3px 5px #17234438)}
-.footer-brand-block p{max-width:250px;margin:13px 0 0;color:#ddc9ef;font-size:13px;line-height:1.65}
+.footer-brand-block p{max-width:250px;margin:13px 0 0;color:#e5ebd8;font-size:13px;line-height:1.65}
 .footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
-.footer-column h3,.footer-social-block h3{margin:0 0 3px;color:#f2c9f0;font-family:Fraunces,Georgia,serif;font-size:13px;font-style:italic;font-weight:700;letter-spacing:.02em}
-.footer-column a,.footer-column button{padding:0;border:0;background:none;color:#efe3ff;font-family:Fraunces,Georgia,serif;font-size:14px;font-style:italic;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.footer-column a:hover,.footer-column button:hover{color:#ffc9ed}
+.footer-column h3,.footer-social-block h3{margin:0 0 3px;color:#f5edcf;font-family:Fraunces,Georgia,serif;font-size:13px;font-style:italic;font-weight:700;letter-spacing:.02em}
+.footer-column a,.footer-column button{padding:0;border:0;background:none;color:#f2edda;font-family:Fraunces,Georgia,serif;font-size:14px;font-style:italic;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.footer-column a:hover,.footer-column button:hover{color:#d2ed91}
 .footer-social-block{margin:28px auto 0;text-align:center}
 .footer-social-icons{display:flex;justify-content:center;gap:11px;margin-top:12px}
-.footer-social-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#f4eedb;color:#263b58;box-shadow:0 3px 0 #8a5ba3}
+.footer-social-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#f4eedb;color:#315d22;box-shadow:0 3px 0 #244817}
 .footer-social-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .footer-social-icon .social-dot{fill:currentColor;stroke:none}
-.footer-social-note{display:block;margin-top:8px;color:#ddc9ef;font-size:10px;font-weight:600;letter-spacing:.04em}
-.footer-bottom{max-width:1000px;margin:22px auto 0;padding-top:14px;border-top:1px solid #ffffff30;display:grid;gap:7px;text-align:center;color:#ddc9ef}
+.footer-social-note{display:block;margin-top:8px;color:#e5ebd8;font-size:10px;font-weight:600;letter-spacing:.04em}
+.footer-bottom{max-width:1000px;margin:22px auto 0;padding-top:14px;border-top:1px solid #ffffff30;display:grid;gap:7px;text-align:center;color:#e5ebd8}
 .footer-bottom small{font-size:11px;line-height:1.5}
-.footer-bottom .copyright{border:0;padding:0;color:#f2c9f0;font-size:12px;font-weight:700}
+.footer-bottom .copyright{border:0;padding:0;color:#f5edcf;font-size:12px;font-weight:700}
 @media(max-width:760px){
   .footer-main{grid-template-columns:1fr 1fr;gap:28px 30px}
   .footer-brand-block{grid-column:1/-1;justify-self:center;text-align:center}
@@ -246,7 +246,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .footer-main{max-width:640px;grid-template-columns:repeat(2,minmax(0,1fr));gap:70px;margin:0 auto}
 .footer-column{justify-self:center;width:max-content;max-width:100%}
 .footer-social-icon{display:grid;cursor:pointer;text-decoration:none;transition:transform .18s,background .18s,box-shadow .18s}
-.footer-social-icon:hover{transform:translateY(-3px);background:#fff8e5;box-shadow:0 6px 0 #8a5ba3}
+.footer-social-icon:hover{transform:translateY(-3px);background:#fff8e5;box-shadow:0 6px 0 #244817}
 .footer-social-icon:focus-visible{outline:3px solid #fff2b8;outline-offset:4px}
 @media(max-width:640px){
   .footer-main{max-width:520px;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 20px}
@@ -523,39 +523,18 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
   .catalog-results .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Sakura substitui o rodapé gramado e leva o céu para a paleta da logo Akari. */
-.sky-backdrop:before{background:linear-gradient(180deg,transparent,rgba(190,133,225,.14))}
-.pixel-hill{display:none}
+/* Volta ao rodapé de grama pixelada e ao céu claro original. */
 .pixel-pokemon{z-index:2}
 .pixel-star{z-index:3}
-.sakura-petal{position:absolute;z-index:1;top:-24px;width:14px;height:19px;border-radius:82% 12% 76% 16%;background:linear-gradient(145deg,#fff0fa 0%,#e6a4e8 56%,#bd76d7 100%);box-shadow:inset -2px 1px 0 #fff9,0 0 12px #d79ee744;opacity:0;animation:sakura-fall var(--petal-time,26s) linear var(--petal-delay,0s) infinite;pointer-events:none}
-.sakura-petal:after{content:"";position:absolute;left:48%;top:24%;width:1px;height:58%;background:#fff9;transform:rotate(15deg);transform-origin:top}
-.petal-a{left:8%;--petal-drift:170px;--petal-time:29s;--petal-delay:-17s;transform:rotate(-22deg)}
-.petal-b{left:24%;--petal-drift:-125px;--petal-time:34s;--petal-delay:-7s;transform:rotate(18deg)}
-.petal-c{left:41%;--petal-drift:150px;--petal-time:31s;--petal-delay:-24s;transform:rotate(-8deg)}
-.petal-d{left:58%;--petal-drift:-140px;--petal-time:36s;--petal-delay:-11s;transform:rotate(27deg)}
-.petal-e{left:72%;--petal-drift:115px;--petal-time:28s;--petal-delay:-21s;transform:rotate(-15deg)}
-.petal-f{left:86%;--petal-drift:-155px;--petal-time:33s;--petal-delay:-4s;transform:rotate(12deg)}
-.petal-g{left:96%;--petal-drift:-110px;--petal-time:38s;--petal-delay:-29s;transform:rotate(-30deg)}
-@keyframes sakura-fall{0%{transform:translate3d(0,-4vh,0) rotate(0deg);opacity:0}10%{opacity:.5}88%{opacity:.42}100%{transform:translate3d(var(--petal-drift,120px),108vh,0) rotate(520deg);opacity:0}}
-.site-footer{padding-top:88px;background:linear-gradient(145deg,#281442 0%,#432064 55%,#30184f 100%);color:#f7edff}
-.site-footer:before{height:76px;background:url("sakura-branch-divider.svg") left top/240px 76px repeat-x;image-rendering:auto}
-.footer-column h3,.footer-social-block h3,.footer-bottom .copyright{color:#f2c9f0}
-.footer-column a,.footer-column button{color:#efe3ff}
-.footer-column a:hover,.footer-column button:hover{color:#ffc9ed}
-.footer-brand-block p,.footer-social-note,.footer-bottom{color:#ddc9ef}
-.footer-social-icon{background:#f5e6fa;color:#54336b;box-shadow:0 3px 0 #8a5ba3}
-.footer-social-icon:hover{background:#ffe1f5;box-shadow:0 6px 0 #8a5ba3}
-.footer-social-icon:focus-visible{outline-color:#f5c6ec}
-.benefit:nth-child(2) .benefit-icon{background:#eee2fa;color:#8a5ba3}
-.stock-status,.showcase-grid .stock-status{color:#87598f}
-:root[data-sky-theme="day"] .sky-backdrop{background:linear-gradient(180deg,#b1a5e4 0%,#c2a7e2 31%,#d5a8dc 57%,#e5add7 79%,#f1bad9 100%)}
-:root[data-sky-theme="day"] .site-footer{background:linear-gradient(145deg,#eadcff 0%,#e4d4fa 56%,#f4d9ef 100%);color:#38284f}
-:root[data-sky-theme="day"] .footer-column h3,:root[data-sky-theme="day"] .footer-social-block h3,:root[data-sky-theme="day"] .footer-bottom .copyright{color:#744d8a}
-:root[data-sky-theme="day"] .footer-column a,:root[data-sky-theme="day"] .footer-column button{color:#4d3c64}
-:root[data-sky-theme="day"] .footer-column a:hover,:root[data-sky-theme="day"] .footer-column button:hover{color:#9d5798}
-:root[data-sky-theme="day"] .footer-brand-block p,:root[data-sky-theme="day"] .footer-social-note,:root[data-sky-theme="day"] .footer-bottom{color:#5d4b70}
-:root[data-sky-theme="day"] .footer-bottom{border-top-color:#8563a044}
-:root[data-sky-theme="day"] .sakura-petal{filter:saturate(.82) brightness(1.08)}
+.site-footer{padding-top:88px;background:#315d22;color:#f5edcf}
+.site-footer:before{height:76px;background:url("pixel-grass-divider.svg") left top/96px 76px repeat-x;image-rendering:pixelated}
+.footer-column h3,.footer-social-block h3,.footer-bottom .copyright{color:#f5edcf}
+.footer-column a,.footer-column button{color:#f2edda}
+.footer-column a:hover,.footer-column button:hover{color:#d2ed91}
+.footer-brand-block p,.footer-social-note,.footer-bottom{color:#e5ebd8}
+.footer-social-icon{background:#f5e6fa;color:#315d22;box-shadow:0 3px 0 #244817}
+.footer-social-icon:hover{background:#fff8e5;box-shadow:0 6px 0 #244817}
+.footer-social-icon:focus-visible{outline-color:#fff2b8}
+.benefit:nth-child(2) .benefit-icon{background:#eee2fa;color:#a9646b}
+.stock-status,.showcase-grid .stock-status{color:#94616c}
 @media(max-width:640px){.site-footer{padding-top:78px}}
-@media(prefers-reduced-motion:reduce){.sakura-petal{animation:none;opacity:.35}.petal-a{top:18%}.petal-b{top:36%}.petal-c{top:55%}.petal-d{top:72%}.petal-e{top:27%}.petal-f{top:48%}.petal-g{top:66%}}

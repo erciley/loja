@@ -13,7 +13,7 @@
           const theme = hour >= 6 && hour < 18 ? "day" : "night";
           document.documentElement.dataset.skyTheme = theme;
           const color = document.querySelector('meta[name="theme-color"]');
-          if (color) color.content = theme === "day" ? "#b1a5e4" : "#172344";
+          if (color) color.content = theme === "day" ? "#9bb7df" : "#172344";
         };
         updateSky();
         window.setInterval(updateSky, 60_000);
@@ -32,10 +32,7 @@
       <img class="pixel-pokemon pokemon-litwick" src="/litwick-pixel.png" alt="" />
       <img class="pixel-pokemon pokemon-lampent" src="/lampent-pixel.png" alt="" />
       <img class="pixel-pokemon pokemon-chandelure" src="/chandelure-pixel.png" alt="" />
-      <span class="sakura-petal petal-a"></span><span class="sakura-petal petal-b"></span>
-      <span class="sakura-petal petal-c"></span><span class="sakura-petal petal-d"></span>
-      <span class="sakura-petal petal-e"></span><span class="sakura-petal petal-f"></span>
-      <span class="sakura-petal petal-g"></span>
+      <span class="pixel-hill hill-a"></span><span class="pixel-hill hill-b"></span>
       <span class="pixel-star star-a">✦</span><span class="pixel-star star-b">✧</span><span class="pixel-star star-c">✦</span>
     </div>
 
