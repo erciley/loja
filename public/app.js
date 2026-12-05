@@ -330,7 +330,7 @@ async function initializeAuth() {
   updateAccountButtons();
 }
 function updateAccountButtons() {
-  const name = currentUser?.user_metadata?.full_name?.split(" ")[0];
+  const name = currentUser?.user_metadata?.full_name?.trim();
   document.querySelector("#openAccount").textContent = currentUser ? (name || "Minha conta") : "Entrar";
   document.querySelector("#createAccount").hidden = Boolean(currentUser);
 }
@@ -348,6 +348,7 @@ function showAuth(mode) {
   document.querySelector("#authPanel").hidden = false;
   document.querySelector("#profilePanel").hidden = true;
   const isSignup = mode === "signup";
+  document.querySelector("#resendConfirmation").hidden = true;
   document.querySelector("#signInForm").hidden = isSignup;
   document.querySelector("#signUpForm").hidden = !isSignup;
   document.querySelector("#accountTitle").textContent = isSignup ? "Crie sua conta" : "Acesse sua conta";
@@ -357,7 +358,7 @@ function showAuth(mode) {
 async function showProfile() {
   document.querySelector("#authPanel").hidden = true;
   document.querySelector("#profilePanel").hidden = false;
-  document.querySelector("#profileGreeting").textContent = `Olá, ${currentUser?.user_metadata?.full_name?.split(" ")[0] || "colecionador"}`;
+  document.querySelector("#profileGreeting").textContent = `Olá, ${currentUser?.user_metadata?.full_name?.trim() || "colecionador"}`;
   setAccountMessage("");
   if (!supabase || !currentUser) return;
   const { data } = await supabase.from("profiles").select("full_name,phone,postal_code,street,address_number,city,state").eq("id", currentUser.id).maybeSingle();
@@ -543,10 +544,40 @@ document.querySelector("#signInForm").addEventListener("submit", async event => 
 document.querySelector("#signUpForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!supabase) return showAuth("signup");
   const form = new FormData(event.currentTarget);
-  const { data, error } = await supabase.auth.signUp({ email: form.get("email"), password: form.get("password"), options: { data: { full_name: form.get("full_name") } } });
-  if (error) setAccountMessage(error.message, true);
-  else if (data.session) setAccountMessage("Conta criada. Seus dados já estão salvos.");
-  else setAccountMessage("Conta criada. Confira seu e-mail para confirmar o cadastro.");
+  const fullName = String(form.get("full_name") || "").trim().replace(/\s+/g, " ");
+  const { data, error } = await supabase.auth.signUp({
+    email: String(form.get("email") || "").trim(),
+    password: form.get("password"),
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: `${window.location.origin}/`
+    }
+  });
+  const resendButton = document.querySelector("#resendConfirmation");
+  resendButton.hidden = false;
+  if (error) {
+    const message = error.message === "Database error saving new user"
+      ? "O Supabase não conseguiu salvar a conta. O banco precisa ser corrigido antes da confirmação por e-mail."
+      : error.message;
+    setAccountMessage(message, true);
+  } else if (data.session) {
+    resendButton.hidden = true;
+    setAccountMessage("Conta criada. Seus dados já estão salvos.");
+  } else setAccountMessage("Confira seu e-mail para confirmar o cadastro. Se não chegar, use o botão de reenvio.");
+});
+document.querySelector("#resendConfirmation").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  const email = String(new FormData(document.querySelector("#signUpForm")).get("email") || "").trim();
+  if (!supabase) return setAccountMessage("A conexão de contas ainda não está disponível.", true);
+  if (!email) return setAccountMessage("Digite seu e-mail no formulário acima e tente novamente.", true);
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/` } });
+    if (error) setAccountMessage(error.message, true);
+    else setAccountMessage("Se houver um cadastro pendente para esse e-mail, enviaremos uma nova confirmação.");
+  } catch (error) {
+    setAccountMessage(error.message || "Não consegui reenviar agora. Tente novamente mais tarde.", true);
+  } finally { button.disabled = false; }
 });
 document.querySelector("#profileForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!supabase || !currentUser) return;
