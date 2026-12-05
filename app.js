@@ -48,16 +48,19 @@ const companionOptions = {
 function setPageVisibility() {
   const customerRoute = location.hash.startsWith("#minha-conta");
   const confirmationRoute = location.hash.startsWith("#email-confirmado");
+  const checkoutRoute = location.hash.startsWith("#checkout");
   document.body.classList.toggle("catalog-page", catalogPage && !customerRoute && !confirmationRoute);
   document.body.classList.toggle("customer-route", customerRoute);
   document.body.classList.toggle("confirmation-route", confirmationRoute);
-  document.querySelector("#headerSearch").hidden = productPage || customerRoute || confirmationRoute;
-  document.querySelector("#catalogo").hidden = !catalogPage || customerRoute || confirmationRoute;
+  document.body.classList.toggle("checkout-route", checkoutRoute);
+  document.querySelector("#headerSearch").hidden = productPage || customerRoute || confirmationRoute || checkoutRoute;
+  document.querySelector("#catalogo").hidden = !catalogPage || customerRoute || confirmationRoute || checkoutRoute;
   document.querySelector("#customerPage").hidden = !customerRoute;
   document.querySelector("#emailConfirmationPage").hidden = !confirmationRoute;
+  document.querySelector("#checkoutPage").hidden = !checkoutRoute;
   for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
     const element = document.querySelector(selector);
-    if (element) element.hidden = !homePage || customerRoute || confirmationRoute;
+    if (element) element.hidden = !homePage || customerRoute || confirmationRoute || checkoutRoute;
   }
 }
 
@@ -290,7 +293,36 @@ function renderCart() {
   if (selectedShipping) document.querySelector("#shippingCost").textContent = formatPrice(selectedShipping.price);
   document.querySelector("#shippingMessage").textContent = selectedShipping
     ? `${selectedShipping.name} · ${selectedShipping.days ? `${selectedShipping.days} dia(s) úteis` : "prazo da transportadora"}`
-    : "Informe o CEP de entrega para consultar transportadoras e prazos.";
+    : "Frete e prazo disponíveis na próxima etapa.";
+  renderCheckoutSummary();
+}
+function renderCheckoutSummary() {
+  const itemsHolder = document.querySelector("#checkoutOrderItems");
+  if (!itemsHolder) return;
+  itemsHolder.innerHTML = cartLines().map(({ product, quantity }) => `<div class="checkout-order-line"><span>${quantity}× ${safeText(product.name)}</span><strong>${formatPrice(product.price * quantity)}</strong></div>`).join("");
+  document.querySelector("#checkoutSubtotal").textContent = formatPrice(cartSubtotal());
+  document.querySelector("#checkoutShippingCost").textContent = selectedShipping ? formatPrice(selectedShipping.price) : "A calcular";
+  document.querySelector("#checkoutTotal").textContent = formatPrice(cartSubtotal() + (selectedShipping?.price || 0));
+}
+function fillCheckoutForm() {
+  const emailField = document.querySelector("#checkoutEmail");
+  if (!emailField) return;
+  emailField.value = currentUser?.email || "";
+  emailField.readOnly = Boolean(currentUser);
+  document.querySelector("#checkoutAccountPrompt").hidden = Boolean(currentUser);
+  const values = {
+    full_name: customerProfile.full_name || currentUser?.user_metadata?.full_name || "",
+    phone: customerProfile.phone || currentUser?.user_metadata?.phone || "",
+    postal_code: customerProfile.postal_code || "",
+    street: customerProfile.street || "",
+    address_number: customerProfile.address_number || "",
+    city: customerProfile.city || "",
+    state: customerProfile.state || ""
+  };
+  for (const [key, value] of Object.entries(values)) {
+    const field = document.querySelector(`#checkoutAddressForm [name="${key}"]`);
+    if (field && (!field.value || currentUser)) field.value = value;
+  }
 }
 function openCart() {
   document.querySelector("#cartBackdrop").hidden = false;
@@ -343,6 +375,7 @@ async function initializeAuth() {
         session = nextSession;
         currentUser = nextSession?.user || null;
         updateAccountButtons();
+        if (currentUser && location.hash.startsWith("#checkout")) window.setTimeout(loadCustomerProfile, 0);
         if (!currentUser && location.hash.startsWith("#minha-conta")) {
           window.setTimeout(() => {
             history.replaceState({}, "", "/#inicio");
@@ -382,7 +415,7 @@ function showAuth(mode) {
   document.querySelector("#signUpForm").hidden = !isSignup;
   document.querySelector("#accountTitle").textContent = isSignup ? "Crie sua conta" : "Acesse sua conta";
   document.querySelector("#accountIntro").textContent = isSignup
-    ? "Para acompanhar seus pedidos e guardar seus endereços. Comprar sem conta também continua funcionando."
+    ? "Para acompanhar seus pedidos e guardar seus endereços."
     : "Entre para guardar seus dados e acompanhar seus pedidos.";
   document.querySelector("#switchAccountMode").innerHTML = isSignup ? 'Já tem conta? <strong>Entrar</strong>' : 'Ainda não tem conta? <strong>Criar conta</strong>';
   if (!supabase) setAccountMessage("A conexão de contas ainda precisa ser configurada no servidor.", true);
@@ -471,6 +504,7 @@ async function loadCustomerProfile() {
     if (field) field.value = value || "";
   }
   document.querySelector("#destinationZip").value = customerProfile.postal_code || document.querySelector("#destinationZip").value;
+  fillCheckoutForm();
   selectedCompanion = companionOptions[currentUser.user_metadata?.companion] ? currentUser.user_metadata.companion : "litwick";
   renderCustomerSummary();
 }
@@ -512,6 +546,12 @@ renderProducts();
 renderCart();
 renderProductDetail();
 const authReady = initializeAuth();
+authReady.then(() => {
+  if (location.hash.startsWith("#checkout")) {
+    fillCheckoutForm();
+    if (currentUser) loadCustomerProfile();
+  }
+});
 refreshStoreData();
 
 filterButtons.forEach(button => button.addEventListener("click", () => setFilter(button.dataset.filter)));
@@ -618,10 +658,16 @@ document.querySelector("#shippingResults").addEventListener("change", event => {
   selectedShipping = { quoteId: shippingQuote.quoteId, serviceId: input.value, price: Number(input.dataset.price), name: input.dataset.name, days: Number(input.dataset.days) };
   renderCart();
 });
+document.querySelector("#destinationZip").addEventListener("input", () => {
+  if (shippingQuote) { resetShipping(); renderCart(); }
+});
 document.querySelector("#openCart").addEventListener("click", openCart);
 document.querySelector("#closeCart").addEventListener("click", closeCart);
 document.querySelector("#cartBackdrop").addEventListener("click", closeCart);
 document.querySelector("#continueShopping").addEventListener("click", closeCart);
+document.querySelector("#checkoutBackToCart").addEventListener("click", openCart);
+document.querySelector("#checkoutSignUp").addEventListener("click", () => openAccount("signup"));
+document.querySelector("#checkoutSignIn").addEventListener("click", () => openAccount("signin"));
 document.querySelector("#sortSelect").addEventListener("change", event => {
   sortMode = event.currentTarget.value;
   currentPage = 1;
@@ -772,17 +818,35 @@ document.querySelector("#confirmationCta").addEventListener("click", () => {
 });
 document.querySelector("#checkoutButton").addEventListener("click", async () => {
   if (!cartQuantity()) return;
-  if (!currentUser || !session) { closeCart(); openAccount("signin"); setAccountMessage("Entre ou crie sua conta para acompanhar este pedido."); return; }
+  closeCart();
+  history.pushState({}, "", "/#checkout");
+  setPageVisibility();
+  if (currentUser) await loadCustomerProfile();
+  fillCheckoutForm();
+  renderCheckoutSummary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.querySelector("#payButton").addEventListener("click", async () => {
+  if (!cartQuantity()) return showToast("Coloque produtos na sacola primeiro.");
+  if (!currentUser || !session) { openAccount("signin"); setAccountMessage("Entre ou crie sua conta para continuar com o pedido."); return; }
   if (!selectedShipping) return showToast("Calcule e escolha uma opção de entrega.");
-  const button = document.querySelector("#checkoutButton");
+  const form = document.querySelector("#checkoutAddressForm");
+  if (!form.reportValidity()) return;
+  const values = Object.fromEntries(["full_name", "phone", "postal_code", "street", "address_number", "city", "state"].map(key => [key, String(new FormData(form).get(key) || "").trim()]));
+  values.postal_code = cleanZip(values.postal_code);
+  values.state = values.state.toUpperCase();
+  const button = document.querySelector("#payButton");
   button.disabled = true; button.textContent = "Abrindo pagamento…";
   try {
+    const { error: profileError } = await supabase.from("profiles").update(values).eq("id", currentUser.id);
+    if (profileError) throw new Error(`Não consegui salvar seu endereço: ${profileError.message}`);
+    customerProfile = { ...customerProfile, ...values };
     const response = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ items: cartLines().map(line => ({ id: line.product.id, quantity: line.quantity })), quoteId: selectedShipping.quoteId, serviceId: selectedShipping.serviceId }) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Não consegui iniciar o pagamento.");
     window.location.assign(result.checkoutUrl);
   } catch (error) { showToast(error.message); }
-  finally { button.disabled = false; button.innerHTML = 'Continuar para pagamento <span aria-hidden="true">→</span>'; }
+  finally { button.disabled = false; button.innerHTML = 'Continuar para o pagamento <span aria-hidden="true">→</span>'; }
 });
 
 let slideElements = [...document.querySelectorAll(".promo-slide")];

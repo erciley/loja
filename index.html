@@ -10,10 +10,10 @@
       (() => {
         const updateSky = () => {
           const hour = new Date().getHours();
-          const theme = hour >= 6 && hour < 18 ? "day" : "night";
+          const theme = hour >= 17 && hour < 20 ? "sunset" : hour >= 6 && hour < 17 ? "day" : "night";
           document.documentElement.dataset.skyTheme = theme;
           const color = document.querySelector('meta[name="theme-color"]');
-          if (color) color.content = theme === "day" ? "#9bb7df" : "#172344";
+          if (color) color.content = theme === "sunset" ? "#432b4b" : theme === "day" ? "#9bb7df" : "#172344";
         };
         updateSky();
         window.setInterval(updateSky, 60_000);
@@ -150,6 +150,67 @@
         </div>
       </section>
 
+      <section class="checkout-page" id="checkoutPage" hidden aria-labelledby="checkoutTitle">
+        <div class="checkout-heading">
+          <button class="checkout-back-link" id="checkoutBackToCart" type="button">‹ Voltar à sacola</button>
+          <h1 id="checkoutTitle">Fechar pedido</h1>
+        </div>
+        <div class="checkout-layout">
+          <div class="checkout-main-column">
+            <section class="checkout-card checkout-contact-card">
+              <h2>Contato</h2>
+              <label for="checkoutEmail">E-mail</label>
+              <input id="checkoutEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" readonly />
+              <small>É para onde vão as atualizações do pedido.</small>
+              <div class="checkout-account-prompt" id="checkoutAccountPrompt" hidden>
+                <strong>✦ Entre ou crie sua conta para continuar</strong>
+                <p>Assim você poderá acompanhar o pedido e guardar seus dados para a próxima compra.</p>
+                <button class="checkout-account-action" id="checkoutSignUp" type="button">Criar conta</button>
+                <button class="checkout-account-action checkout-account-login" id="checkoutSignIn" type="button">Já tenho conta</button>
+              </div>
+            </section>
+
+            <form class="checkout-card checkout-address-card" id="checkoutAddressForm">
+              <h2>Endereço de entrega</h2>
+              <label for="checkoutFullName">Quem recebe</label>
+              <input id="checkoutFullName" name="full_name" autocomplete="name" required />
+              <div class="checkout-fields-two">
+                <label>Telefone (com DDD)<input id="checkoutPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(92) 98765-4321" required /></label>
+                <label>CEP<input id="destinationZip" name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" required /></label>
+              </div>
+              <small class="checkout-field-help">Preencha o CEP para consultar as opções de entrega.</small>
+              <label for="checkoutStreet">Endereço</label>
+              <input id="checkoutStreet" name="street" autocomplete="address-line1" placeholder="Rua, avenida..." required />
+              <div class="checkout-fields-two">
+                <label>Número<input id="checkoutAddressNumber" name="address_number" autocomplete="address-line2" required /></label>
+                <label>Cidade<input id="checkoutCity" name="city" autocomplete="address-level2" required /></label>
+              </div>
+              <label class="checkout-state-field">UF<input id="checkoutState" name="state" autocomplete="address-level1" maxlength="2" placeholder="AM" required /></label>
+            </form>
+          </div>
+
+          <aside class="checkout-side-column">
+            <section class="checkout-card checkout-summary-card">
+              <h2>Resumo do pedido</h2>
+              <div class="checkout-order-items" id="checkoutOrderItems"></div>
+              <div class="checkout-summary-row"><span>Subtotal</span><strong id="checkoutSubtotal">R$ 0,00</strong></div>
+              <div class="checkout-summary-row"><span>Entrega</span><strong id="checkoutShippingCost">A calcular</strong></div>
+              <div class="checkout-summary-row checkout-grand-total"><span>Total</span><strong id="checkoutTotal">R$ 0,00</strong></div>
+            </section>
+            <section class="checkout-card checkout-shipping-card">
+              <h2>Opções de envio</h2>
+              <p>Informe seu CEP para consultar transportadoras e prazos.</p>
+              <form id="shippingForm">
+                <button class="button button-pink checkout-quote-button" type="submit" id="quoteButton">Calcular frete</button>
+                <div class="shipping-results" id="shippingResults" aria-live="polite"></div>
+              </form>
+            </section>
+            <button class="button button-pink checkout-pay-button" id="payButton" type="button">Continuar para o pagamento <span aria-hidden="true">→</span></button>
+            <small class="checkout-payment-note">Pagamento processado com segurança pela InfinitePay.</small>
+          </aside>
+        </div>
+      </section>
+
       <section class="customer-page" id="customerPage" hidden aria-label="Área do cliente">
         <div class="customer-layout">
           <aside class="customer-sidebar">
@@ -248,15 +309,10 @@
     <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
     <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
       <div class="drawer-header"><div><span class="eyebrow">SUA SELEÇÃO</span><h2 id="cartTitle">Sua sacola <span id="drawerCount">(0)</span></h2></div><button class="icon-button" id="closeCart" type="button" aria-label="Fechar sacola">×</button></div>
-      <div class="shipping-message" id="shippingMessage"></div>
-      <form class="shipping-calculator" id="shippingForm">
-        <label for="destinationZip">Calcular entrega pelo CEP</label>
-        <div class="shipping-input-row"><input id="destinationZip" name="postalCode" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required /><button type="submit" id="quoteButton">Calcular</button></div>
-        <div class="shipping-results" id="shippingResults" aria-live="polite"></div>
-      </form>
+      <div class="shipping-message" id="shippingMessage">Informe o endereço no fechamento do pedido para consultar o frete.</div>
       <div class="cart-items" id="cartItems"></div>
       <div class="cart-empty" id="cartEmpty"><span class="empty-bag">♡</span><strong>Sua próxima descoberta<br />ainda está por aqui.</strong><p>Explore a loja e coloque seus favoritos na sacola.</p><button class="button button-dark" id="continueShopping" type="button">Explorar produtos</button></div>
-      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Continuar para pagamento <span aria-hidden="true">→</span></button><small class="checkout-note">Pagamento processado pela InfinitePay. Entre na sua conta para acompanhar o pedido.</small></div>
+      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Fechar pedido <span aria-hidden="true">→</span></button><small class="checkout-note">Frete e pagamento são calculados na próxima etapa.</small></div>
     </aside>
     <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
       <div class="account-modal">
