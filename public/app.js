@@ -352,6 +352,9 @@ function showAuth(mode) {
   document.querySelector("#signInForm").hidden = isSignup;
   document.querySelector("#signUpForm").hidden = !isSignup;
   document.querySelector("#accountTitle").textContent = isSignup ? "Crie sua conta" : "Acesse sua conta";
+  document.querySelector("#accountIntro").textContent = isSignup
+    ? "Para acompanhar seus pedidos e guardar seus endereços. Comprar sem conta também continua funcionando."
+    : "Entre para guardar seus dados e acompanhar seus pedidos.";
   document.querySelector("#switchAccountMode").innerHTML = isSignup ? 'Já tem conta? <strong>Entrar</strong>' : 'Ainda não tem conta? <strong>Criar conta</strong>';
   if (!supabase) setAccountMessage("A conexão de contas ainda precisa ser configurada no servidor.", true);
 }
@@ -545,11 +548,14 @@ document.querySelector("#signUpForm").addEventListener("submit", async event => 
   event.preventDefault(); if (!supabase) return showAuth("signup");
   const form = new FormData(event.currentTarget);
   const fullName = String(form.get("full_name") || "").trim().replace(/\s+/g, " ");
+  const password = String(form.get("password") || "");
+  const confirmPassword = String(form.get("confirm_password") || "");
+  if (password !== confirmPassword) return setAccountMessage("As senhas não são iguais. Confira os dois campos.", true);
   const { data, error } = await supabase.auth.signUp({
     email: String(form.get("email") || "").trim(),
-    password: form.get("password"),
+    password,
     options: {
-      data: { full_name: fullName },
+      data: { full_name: fullName, phone: String(form.get("phone") || "").trim() },
       emailRedirectTo: `${window.location.origin}/`
     }
   });
@@ -579,6 +585,13 @@ document.querySelector("#resendConfirmation").addEventListener("click", async ev
     setAccountMessage(error.message || "Não consegui reenviar agora. Tente novamente mais tarde.", true);
   } finally { button.disabled = false; }
 });
+document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => {
+  const input = document.getElementById(button.dataset.passwordToggle);
+  const reveal = input.type === "password";
+  input.type = reveal ? "text" : "password";
+  button.textContent = reveal ? "ocultar" : "mostrar";
+  button.setAttribute("aria-pressed", String(reveal));
+}));
 document.querySelector("#profileForm").addEventListener("submit", async event => {
   event.preventDefault(); if (!supabase || !currentUser) return;
   const form = new FormData(event.currentTarget);
