@@ -323,6 +323,16 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .shipping-option small{color:#617493;font-size:10px}
 .shipping-option b{font:700 14px Fraunces,Georgia,serif;white-space:nowrap}
 .shipping-error{margin:4px 0;color:#a8475d;font-size:11px;line-height:1.5}
+.cart-shipping-calculator{padding:12px 0 13px;border-top:1px solid #dfcfac}
+.cart-shipping-calculator form>label{display:block;margin-bottom:7px;color:#30415f;font:700 12px Fraunces,Georgia,serif}
+.cart-shipping-calculator .shipping-input-row input{height:36px;border-color:#dfcda6;border-radius:5px;background:#f8f2e3;color:#30415f}
+.cart-shipping-calculator .shipping-input-row input:focus{border-color:#bd75a9;box-shadow:0 0 0 3px #ec9edb30}
+.cart-shipping-calculator .shipping-input-row button{height:36px;border-radius:18px;background:#eda0dc;color:#30415f}
+.cart-shipping-results{max-height:170px;overflow:auto;padding-right:3px}
+.cart-shipping-results .shipping-option{grid-template-columns:14px minmax(0,1fr) auto;gap:7px;padding:8px;background:#f8f2e3}
+.cart-shipping-results .shipping-option strong{font-size:10px}
+.cart-shipping-results .shipping-option small{font-size:8px}
+.cart-shipping-results .shipping-option b{font-size:11px}
 .checkout-pay-button{width:100%;height:49px;justify-content:space-between;padding:0 19px;border-radius:25px;font:700 14px Fraunces,Georgia,serif;box-shadow:0 4px 0 #805b68}
 .checkout-payment-note{margin-top:-7px;color:#617493;text-align:center;font-size:9px;line-height:1.5}
 .checkout-route .site-footer{margin-top:0}
@@ -351,6 +361,28 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .footer-social-icon{background:#f5ead7;color:#432b4b;box-shadow:0 3px 0 #25172f}
 @media(max-width:760px){.checkout-page{width:calc(100% - 28px);margin:23px auto 48px}.checkout-layout{grid-template-columns:1fr;gap:15px}.checkout-side-column{grid-row:1}.checkout-main-column{grid-row:2}.checkout-card{padding:18px}}
 @media(max-width:480px){.checkout-fields-two{grid-template-columns:1fr}.checkout-page{width:calc(100% - 22px)}.checkout-heading h1{font-size:30px}.checkout-grand-total{font-size:17px}.checkout-grand-total strong{font-size:19px}.checkout-account-action{margin-bottom:5px}}
+
+/* Dez nuvens adicionais para dobrar a quantidade no céu. */
+.cloud-k{top:6%;left:-200px;transform:scale(.5);opacity:.32;animation-duration:70s;animation-delay:-16s}
+.cloud-l{top:17%;left:-250px;transform:scale(.74);opacity:.35;animation-duration:84s;animation-delay:-59s}
+.cloud-m{top:28%;left:-140px;transform:scale(.34);opacity:.26;animation-duration:91s;animation-delay:-37s}
+.cloud-n{top:39%;left:-290px;transform:scale(.59);opacity:.32;animation-duration:76s;animation-delay:-23s}
+.cloud-o{top:48%;left:-180px;transform:scale(.43);opacity:.31;animation-duration:88s;animation-delay:-48s}
+.cloud-p{top:62%;left:-260px;transform:scale(.7);opacity:.34;animation-duration:105s;animation-delay:-77s}
+.cloud-q{top:72%;left:-120px;transform:scale(.29);opacity:.26;animation-duration:67s;animation-delay:-14s}
+.cloud-r{top:81%;left:-320px;transform:scale(.49);opacity:.3;animation-duration:89s;animation-delay:-62s}
+.cloud-s{top:88%;left:-190px;transform:scale(.62);opacity:.35;animation-duration:98s;animation-delay:-29s}
+.cloud-t{top:95%;left:-280px;transform:scale(.36);opacity:.28;animation-duration:73s;animation-delay:-40s}
+:root[data-sky-theme="day"] .cloud-k{opacity:.45}
+:root[data-sky-theme="day"] .cloud-l{opacity:.6}
+:root[data-sky-theme="day"] .cloud-m{opacity:.18}
+:root[data-sky-theme="day"] .cloud-n{opacity:.55}
+:root[data-sky-theme="day"] .cloud-o{opacity:.3}
+:root[data-sky-theme="day"] .cloud-p{opacity:.64}
+:root[data-sky-theme="day"] .cloud-q{opacity:.15}
+:root[data-sky-theme="day"] .cloud-r{opacity:.42}
+:root[data-sky-theme="day"] .cloud-s{opacity:.34}
+:root[data-sky-theme="day"] .cloud-t{opacity:.12}
 .stock-status{display:block;margin-top:5px;color:#87598f;font-size:10px;font-weight:700;letter-spacing:0}
 .stock-status.is-empty{color:#a24559}
 .add-button:disabled{background:#e5e3e9;color:#888594;cursor:not-allowed;box-shadow:none}

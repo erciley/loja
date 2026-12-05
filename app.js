@@ -19,6 +19,7 @@ let currentPage = 1;
 const pageSize = 24;
 let shippingQuote = null;
 let selectedShipping = null;
+let quotedPostalCode = "";
 let toastTimer;
 
 const cart = loadCart();
@@ -272,9 +273,11 @@ function cartQuantity() {
   return cartLines().reduce((sum, line) => sum + line.quantity, 0);
 }
 function resetShipping() {
+  quotedPostalCode = "";
   shippingQuote = null;
   selectedShipping = null;
   document.querySelector("#shippingResults").innerHTML = "";
+  document.querySelector("#cartShippingResults").innerHTML = "";
   document.querySelector("#shippingTotalRow").hidden = true;
 }
 function renderCart() {
@@ -286,6 +289,9 @@ function renderCart() {
   document.querySelector("#cartEmpty").hidden = quantity > 0;
   document.querySelector("#cartItems").hidden = quantity === 0;
   document.querySelector("#drawerFooter").hidden = quantity === 0;
+  document.querySelector("#cartShippingFormWrap").hidden = quantity === 0;
+  const cartZipInput = document.querySelector("#cartDestinationZip");
+  if (!cartZipInput.value) cartZipInput.value = quotedPostalCode || customerProfile.postal_code || document.querySelector("#destinationZip").value || "";
   document.querySelector("#cartSubtotal").textContent = formatPrice(cartSubtotal());
   const total = cartSubtotal() + (selectedShipping?.price || 0);
   document.querySelector("#cartTotal").textContent = formatPrice(total);
@@ -293,7 +299,7 @@ function renderCart() {
   if (selectedShipping) document.querySelector("#shippingCost").textContent = formatPrice(selectedShipping.price);
   document.querySelector("#shippingMessage").textContent = selectedShipping
     ? `${selectedShipping.name} · ${selectedShipping.days ? `${selectedShipping.days} dia(s) úteis` : "prazo da transportadora"}`
-    : "Frete e prazo disponíveis na próxima etapa.";
+    : "Informe seu CEP abaixo para consultar o frete.";
   renderCheckoutSummary();
 }
 function renderCheckoutSummary() {
@@ -313,7 +319,7 @@ function fillCheckoutForm() {
   const values = {
     full_name: customerProfile.full_name || currentUser?.user_metadata?.full_name || "",
     phone: customerProfile.phone || currentUser?.user_metadata?.phone || "",
-    postal_code: customerProfile.postal_code || "",
+    postal_code: quotedPostalCode || document.querySelector("#cartDestinationZip").value || customerProfile.postal_code || "",
     street: customerProfile.street || "",
     address_number: customerProfile.address_number || "",
     city: customerProfile.city || "",
@@ -503,7 +509,8 @@ async function loadCustomerProfile() {
     const field = form.querySelector(`[name="${key}"]`);
     if (field) field.value = value || "";
   }
-  document.querySelector("#destinationZip").value = customerProfile.postal_code || document.querySelector("#destinationZip").value;
+  if (!quotedPostalCode && !document.querySelector("#cartDestinationZip").value) document.querySelector("#cartDestinationZip").value = customerProfile.postal_code || "";
+  if (!quotedPostalCode && !document.querySelector("#destinationZip").value) document.querySelector("#destinationZip").value = customerProfile.postal_code || "";
   fillCheckoutForm();
   selectedCompanion = companionOptions[currentUser.user_metadata?.companion] ? currentUser.user_metadata.companion : "litwick";
   renderCustomerSummary();
@@ -533,11 +540,45 @@ async function loadOrders() {
   } catch (error) { fullList.innerHTML = recentList.innerHTML = `<p>${safeText(error.message)}</p>`; }
 }
 function cleanZip(value) { return String(value || "").replace(/\D/g, "").slice(0, 8); }
-function showShippingOptions(result) {
+function renderShippingOptions(result, holder, radioName) {
   const options = result.options || [];
-  const holder = document.querySelector("#shippingResults");
   if (!options.length) { holder.innerHTML = "<p class=shipping-error>Nenhuma opção de entrega disponível.</p>"; return; }
-  holder.innerHTML = `<p class="shipping-result-title">${options.length} opções de entrega</p>${options.map(option => `<label class="shipping-option"><input type="radio" name="shippingOption" value="${safeText(option.serviceId)}" data-price="${Number(option.price)}" data-name="${safeText(`${option.company} · ${option.serviceName}`)}" data-days="${Number(option.deliveryDays)}" /><span><strong>${safeText(option.company)} · ${safeText(option.serviceName)}</strong><small>${option.deliveryDays ? `${option.deliveryDays} dia(s) úteis` : "Prazo informado pela transportadora"}</small></span><b>${formatPrice(option.price)}</b></label>`).join("")}`;
+  holder.innerHTML = `<p class="shipping-result-title">${options.length} opções de entrega</p>${options.map(option => `<label class="shipping-option"><input type="radio" name="${radioName}" value="${safeText(option.serviceId)}" data-price="${Number(option.price)}" data-name="${safeText(`${option.company} · ${option.serviceName}`)}" data-days="${Number(option.deliveryDays)}" /><span><strong>${safeText(option.company)} · ${safeText(option.serviceName)}</strong><small>${option.deliveryDays ? `${option.deliveryDays} dia(s) úteis` : "Prazo informado pela transportadora"}</small></span><b>${formatPrice(option.price)}</b></label>`).join("")}`;
+}
+function showShippingOptions(result) {
+  renderShippingOptions(result, document.querySelector("#shippingResults"), "shippingOptionCheckout");
+  renderShippingOptions(result, document.querySelector("#cartShippingResults"), "shippingOptionCart");
+}
+async function calculateShipping(postalCode, button, resultHolder) {
+  if (!cartQuantity()) return showToast("Coloque produtos na sacola primeiro.");
+  postalCode = cleanZip(postalCode);
+  if (postalCode.length !== 8) { resultHolder.innerHTML = "<p class=shipping-error>Digite um CEP válido com 8 números.</p>"; return; }
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Consultando…";
+  document.querySelector("#shippingResults").innerHTML = "<p>Consultando opções de entrega…</p>";
+  document.querySelector("#cartShippingResults").innerHTML = "<p>Consultando opções de entrega…</p>";
+  quotedPostalCode = "";
+  selectedShipping = null;
+  shippingQuote = null;
+  renderCart();
+  try {
+    const response = await fetch("/api/shipping/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postalCode, items: cartLines().map(line => ({ id: line.product.id, quantity: line.quantity })) }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não consegui consultar o frete.");
+    shippingQuote = result;
+    quotedPostalCode = postalCode;
+    document.querySelector("#cartDestinationZip").value = postalCode;
+    document.querySelector("#destinationZip").value = postalCode;
+    showShippingOptions(result);
+  } catch (error) {
+    const message = `<p class="shipping-error">${safeText(error.message)}</p>`;
+    document.querySelector("#shippingResults").innerHTML = message;
+    document.querySelector("#cartShippingResults").innerHTML = message;
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
 }
 
 document.querySelector("#currentYear").textContent = new Date().getFullYear();
@@ -634,32 +675,30 @@ document.querySelector("#cartItems").addEventListener("click", event => {
 });
 document.querySelector("#shippingForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!cartQuantity()) return showToast("Coloque produtos na sacola primeiro.");
-  const postalCode = cleanZip(document.querySelector("#destinationZip").value);
-  const button = document.querySelector("#quoteButton");
-  const resultHolder = document.querySelector("#shippingResults");
-  if (postalCode.length !== 8) { resultHolder.innerHTML = "<p class=shipping-error>Digite um CEP válido com 8 números.</p>"; return; }
-  button.disabled = true; button.textContent = "Consultando…";
-  resultHolder.innerHTML = "<p>Consultando opções de entrega…</p>";
-  selectedShipping = null; shippingQuote = null; renderCart();
-  try {
-    const response = await fetch("/api/shipping/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ postalCode, items: cartLines().map(line => ({ id: line.product.id, quantity: line.quantity })) }) });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Não consegui consultar o frete.");
-    shippingQuote = result;
-    showShippingOptions(result);
-  } catch (error) {
-    resultHolder.innerHTML = `<p class="shipping-error">${safeText(error.message)}</p>`;
-  } finally { button.disabled = false; button.textContent = "Calcular"; }
+  await calculateShipping(document.querySelector("#destinationZip").value, document.querySelector("#quoteButton"), document.querySelector("#shippingResults"));
 });
-document.querySelector("#shippingResults").addEventListener("change", event => {
-  const input = event.target.closest('input[name="shippingOption"]');
+document.querySelector("#cartShippingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  await calculateShipping(document.querySelector("#cartDestinationZip").value, document.querySelector("#cartQuoteButton"), document.querySelector("#cartShippingResults"));
+});
+function selectShippingOption(event) {
+  const input = event.target.closest('input[name="shippingOptionCheckout"], input[name="shippingOptionCart"]');
   if (!input || !shippingQuote) return;
   selectedShipping = { quoteId: shippingQuote.quoteId, serviceId: input.value, price: Number(input.dataset.price), name: input.dataset.name, days: Number(input.dataset.days) };
+  document.querySelectorAll('input[name="shippingOptionCheckout"], input[name="shippingOptionCart"]').forEach(option => { option.checked = option.value === input.value; });
   renderCart();
-});
+}
+document.querySelector("#shippingResults").addEventListener("change", selectShippingOption);
+document.querySelector("#cartShippingResults").addEventListener("change", selectShippingOption);
 document.querySelector("#destinationZip").addEventListener("input", () => {
-  if (shippingQuote) { resetShipping(); renderCart(); }
+  const value = document.querySelector("#destinationZip").value;
+  document.querySelector("#cartDestinationZip").value = value;
+  if (shippingQuote && cleanZip(value) !== quotedPostalCode) { resetShipping(); renderCart(); }
+});
+document.querySelector("#cartDestinationZip").addEventListener("input", () => {
+  const value = document.querySelector("#cartDestinationZip").value;
+  document.querySelector("#destinationZip").value = value;
+  if (shippingQuote && cleanZip(value) !== quotedPostalCode) { resetShipping(); renderCart(); }
 });
 document.querySelector("#openCart").addEventListener("click", openCart);
 document.querySelector("#closeCart").addEventListener("click", closeCart);

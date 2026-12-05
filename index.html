@@ -29,6 +29,11 @@
       <span class="pixel-cloud cloud-e"></span><span class="pixel-cloud cloud-f"></span>
       <span class="pixel-cloud cloud-g"></span><span class="pixel-cloud cloud-h"></span>
       <span class="pixel-cloud cloud-i"></span><span class="pixel-cloud cloud-j"></span>
+      <span class="pixel-cloud cloud-k"></span><span class="pixel-cloud cloud-l"></span>
+      <span class="pixel-cloud cloud-m"></span><span class="pixel-cloud cloud-n"></span>
+      <span class="pixel-cloud cloud-o"></span><span class="pixel-cloud cloud-p"></span>
+      <span class="pixel-cloud cloud-q"></span><span class="pixel-cloud cloud-r"></span>
+      <span class="pixel-cloud cloud-s"></span><span class="pixel-cloud cloud-t"></span>
       <img class="pixel-pokemon pokemon-litwick" src="/litwick-pixel.png" alt="" />
       <img class="pixel-pokemon pokemon-lampent" src="/lampent-pixel.png" alt="" />
       <img class="pixel-pokemon pokemon-chandelure" src="/chandelure-pixel.png" alt="" />
@@ -309,10 +314,17 @@
     <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
     <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
       <div class="drawer-header"><div><span class="eyebrow">SUA SELEÇÃO</span><h2 id="cartTitle">Sua sacola <span id="drawerCount">(0)</span></h2></div><button class="icon-button" id="closeCart" type="button" aria-label="Fechar sacola">×</button></div>
-      <div class="shipping-message" id="shippingMessage">Informe o endereço no fechamento do pedido para consultar o frete.</div>
+      <div class="shipping-message" id="shippingMessage">Informe seu CEP abaixo para consultar o frete.</div>
       <div class="cart-items" id="cartItems"></div>
+      <section class="cart-shipping-calculator" id="cartShippingFormWrap" hidden aria-label="Calcular frete">
+        <form id="cartShippingForm">
+          <label for="cartDestinationZip">Calcule o frete para seu CEP</label>
+          <div class="shipping-input-row"><input id="cartDestinationZip" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-label="CEP de entrega" /><button type="submit" id="cartQuoteButton">Calcular</button></div>
+          <div class="shipping-results cart-shipping-results" id="cartShippingResults" aria-live="polite"></div>
+        </form>
+      </section>
       <div class="cart-empty" id="cartEmpty"><span class="empty-bag">♡</span><strong>Sua próxima descoberta<br />ainda está por aqui.</strong><p>Explore a loja e coloque seus favoritos na sacola.</p><button class="button button-dark" id="continueShopping" type="button">Explorar produtos</button></div>
-      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Fechar pedido <span aria-hidden="true">→</span></button><small class="checkout-note">Frete e pagamento são calculados na próxima etapa.</small></div>
+      <div class="drawer-footer" id="drawerFooter" hidden><div class="subtotal-row"><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div><div class="subtotal-row shipping-total-row" id="shippingTotalRow" hidden><span>Entrega</span><strong id="shippingCost">R$ 0,00</strong></div><div class="subtotal-row total-row"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button class="button button-dark checkout-button" id="checkoutButton" type="button">Fechar pedido <span aria-hidden="true">→</span></button><small class="checkout-note">Calcule a entrega aqui ou confira as opções ao fechar o pedido.</small></div>
     </aside>
     <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
       <div class="account-modal">
