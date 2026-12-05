@@ -734,3 +734,75 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .customer-avatar-editor{display:flex;align-items:center;gap:12px;margin:0 0 17px;padding:11px;border:1px solid #e4d4b2;border-radius:11px;background:#f8f2e3}.customer-avatar-editor>span{width:48px;height:48px;display:grid;place-items:center;border:3px solid #fff6df;border-radius:50%;background:#bba6e6;color:#263c5a;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:850;box-shadow:0 2px 0 #816a9b}.customer-avatar-editor>div{display:grid;gap:4px}.customer-avatar-editor strong{font-size:11px}.customer-avatar-editor small{color:#71839a;font-size:9px}
 @media(max-width:900px){.customer-page{width:min(100% - 28px,760px);margin-top:22px}.customer-layout{grid-template-columns:1fr;gap:16px}.customer-sidebar{position:static;grid-template-columns:1fr;gap:8px;padding:11px}.customer-sidebar-heading{padding-bottom:8px}.customer-nav{display:flex;overflow:auto}.customer-nav button{width:auto;flex:0 0 auto;white-space:nowrap}.customer-back-link{display:none}.customer-signout{width:auto;justify-self:start;min-height:30px;padding:5px 8px;border-top:0}.customer-help{display:none}}
 @media(max-width:620px){.customer-page{width:calc(100% - 22px);margin:14px auto 38px}.customer-overview-grid{grid-template-columns:1fr}.trainer-card{grid-template-columns:1fr}.trainer-art{min-height:150px}.trainer-details{padding:17px}.customer-section-heading h2{font-size:22px}.customer-card{padding:15px}.customer-checklist-card,.customer-orders-card{min-height:175px}.customer-page-heading h1{font-size:30px}.profile-tabs{width:100%;justify-content:flex-start}.profile-tabs button{padding:0 11px;font-size:10px}.customer-profile-form{padding:16px}.profile-address-grid{grid-template-columns:1fr 1fr;gap:10px}.profile-address-grid .address-street{grid-column:span 2}.companion-choices{grid-template-columns:1fr}.companion-choice{min-height:104px;grid-template-columns:60px 1fr;justify-items:start;text-align:left}.companion-choice img{grid-row:span 2}.customer-profile-actions{align-items:flex-start;flex-direction:column}.customer-profile-actions .button-pink{width:100%}.email-confirmation-page{min-height:390px;padding:40px 16px 52px}.confirmation-card{padding:15px}.customer-order-card{gap:8px}.customer-order-card>b{font-size:10px}}
+
+/* Navegação, coleções e chamadas da home. */
+.shop-header{position:relative;z-index:25;grid-template-columns:150px minmax(205px,1fr) minmax(250px,320px) auto}
+.brand-logo{width:146px;max-height:61px}
+.header-products{position:relative;display:flex;align-items:center}
+.header-products-trigger{border:0;padding:0;background:transparent;color:#f4eedf;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:700;font-style:italic;white-space:nowrap;cursor:pointer}
+.header-products-trigger span{font-family:'Nunito Sans',Arial,sans-serif;font-size:13px;margin-left:4px}
+.header-products-trigger:hover,.header-products-trigger:focus-visible{color:#f29ddd;outline:0}
+.products-dropdown{position:absolute;z-index:40;top:calc(100% + 17px);left:-12px;display:none;width:245px;max-height:min(70vh,560px);overflow:auto;padding:8px;border:1px solid #dfcfac;border-radius:5px;background:#f5ead7;color:#30415f;box-shadow:0 10px 28px #17122650}
+.header-products:hover .products-dropdown,.header-products:focus-within .products-dropdown,.header-products.is-open .products-dropdown{display:grid}
+.products-dropdown a{display:block;padding:8px 9px;border-radius:3px;color:#405775;font:600 11px 'DM Sans',Arial,sans-serif;white-space:normal}
+.products-dropdown a:hover,.products-dropdown a:focus-visible{background:#f5dff0;color:#543958;outline:0}
+.products-dropdown .products-dropdown-all{margin-bottom:4px;padding-bottom:10px;border-bottom:1px solid #dfcfac;color:#314464;font:italic 700 12px Fraunces,Georgia,serif}
+.home-highlight{color:#a97d13}
+:root[data-sky-theme="sunset"] .home-highlight{color:#f1d456}
+.collections-page,.collection-detail-page{width:min(1144px,calc(100% - 40px));margin:34px auto 74px;color:#30415f}
+.collections-page>.catalog-breadcrumb,.collection-detail-page>.catalog-breadcrumb{margin:0 0 19px;color:#f3d451}
+.collections-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:17px}
+.collections-heading h1,.collection-detail-copy h1{margin:7px 0 5px;color:#30415f;font:italic 700 clamp(30px,4vw,38px)/1.1 Fraunces,Georgia,serif}
+.collections-heading .eyebrow,.collection-detail-copy .eyebrow{color:#a98b38}
+.collections-heading p{margin:0;color:#617493;font-size:12px;line-height:1.55}
+.collections-heading>strong{padding-bottom:7px;color:#b2921e;font-size:12px;white-space:nowrap}
+.collections-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1px 0 14px;border-bottom:1px solid #dfcfac}
+.collection-language-filters{display:flex;flex-wrap:wrap;gap:6px}
+.collection-filter-chip{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #dfcfac;border-radius:18px;background:#f5ead7;color:#435b78;font-size:10px;font-weight:700;cursor:pointer}
+.collection-filter-chip span{color:#8190a2;font-size:8px}
+.collection-filter-chip.is-active{border-color:#eda0dc;background:#eda0dc;color:#30415f}
+.collections-available-filter{display:flex;align-items:center;gap:6px;color:#405775;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.collections-available-filter input{accent-color:#bc7b22}
+.collection-year-groups{padding-top:15px}
+.collection-year-group{margin:0 0 25px}
+.collection-year-heading{display:flex;align-items:center;gap:10px;margin:0 0 9px}
+.collection-year-heading span{padding:3px 7px;border-radius:3px;background:#f5ead7;color:#30415f;font-size:9px;font-weight:900}
+.collection-year-heading i{height:1px;flex:1;background:#ffffff50}
+.collection-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.collection-card{position:relative;display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #e2d1ae;border-radius:5px;background:#f4ead7;color:#30415f;box-shadow:0 3px 0 #281a2d42;transition:transform .18s,box-shadow .18s}
+.collection-card:hover{transform:translateY(-3px);box-shadow:0 7px 0 #281a2d36}
+.collection-card-art{position:relative;display:grid;place-items:center;aspect-ratio:1.18;background:#f6f0df;overflow:hidden}
+.collection-card-art>img{width:100%;height:100%;padding:14px;object-fit:contain}
+.collection-art-placeholder{display:grid;place-items:center;width:100%;height:100%;padding:20px;background:linear-gradient(145deg,#f8f1df,#eee1c6);color:#a16879;font:italic 600 16px/1.35 Fraunces,Georgia,serif;text-align:center}
+.collection-sale-badge{position:absolute;top:7px;right:7px;padding:4px 7px;border-radius:10px;background:#efa5de;color:#563752;font-size:8px;font-weight:900;text-transform:uppercase}
+.collection-card-info{display:grid;gap:4px;min-height:62px;padding:9px 10px 10px;border-top:1px solid #e5d7bc}
+.collection-card-info strong{overflow:hidden;color:#314968;font:700 12px/1.25 Fraunces,Georgia,serif;text-overflow:ellipsis}
+.collection-card-info>small:last-child{color:#637b97;font-size:9px}
+.collection-card-meta{color:#567496;font-size:8px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.collections-empty{display:grid;justify-items:center;gap:7px;padding:32px 20px;border:1px solid #e2d1ae;border-radius:6px;background:#f4ead7;color:#30415f;text-align:center}
+.collections-empty strong{font:italic 700 17px Fraunces,Georgia,serif}
+.collections-empty p{margin:0;color:#617493;font-size:11px;line-height:1.55}
+.collection-detail-hero{display:grid;grid-template-columns:minmax(240px,.7fr) minmax(0,1.3fr);gap:24px;align-items:center;padding:18px;border:1px solid #e2d1ae;border-radius:6px;background:#f4ead7;box-shadow:0 4px 0 #281a2d42}
+.collection-detail-art{display:grid;place-items:center;min-height:230px;overflow:hidden;border-radius:4px;background:#f6f0df}
+.collection-detail-art img{width:100%;height:230px;padding:20px;object-fit:contain}
+.collection-detail-copy h1{margin:9px 0}
+.collection-detail-copy p{max-width:650px;color:#617493;font-size:12px;line-height:1.65}
+.collection-back-link{display:inline-block;margin-top:7px;color:#985c75;font:italic 700 11px Fraunces,Georgia,serif}
+.collection-detail-products-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 13px}
+.collection-detail-products-heading h2{margin:0;color:#30415f;font:italic 700 23px Fraunces,Georgia,serif}
+.collection-detail-products-heading span{color:#647b96;font-size:10px;font-weight:800}
+.collection-detail-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.site-footer .footer-social-icon{border:1px solid #f6dfbb;background:#fff3d4;color:#432b4b;box-shadow:0 3px 0 #25172f}
+.site-footer .footer-social-icon svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2}
+.site-footer .footer-social-icon .social-dot{fill:currentColor}
+.site-footer .footer-social-icon:hover{background:#fff9e9;box-shadow:0 6px 0 #25172f}
+@media(max-width:900px){.collection-card-grid,.collection-detail-products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.shop-header{grid-template-columns:130px minmax(180px,1fr) auto}.brand-logo{width:124px}.header-products-trigger{font-size:13px}.products-dropdown{top:calc(100% + 12px);left:0;width:min(260px,calc(100vw - 26px));max-height:65vh}.products-dropdown a{padding:9px}.collections-page,.collection-detail-page{width:calc(100% - 24px);margin:23px auto 48px}.collections-heading{align-items:flex-start}.collections-heading h1,.collection-detail-copy h1{font-size:29px}.collections-heading p{font-size:10px}.collections-heading>strong{padding-top:26px;font-size:10px}.collections-filters{align-items:flex-start;flex-direction:column}.collection-language-filters{gap:5px}.collection-filter-chip{padding:7px 8px;font-size:9px}.collections-available-filter{font-size:9px}.collection-card-grid,.collection-detail-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.collection-card-info{padding:8px;min-height:58px}.collection-card-info strong{font-size:10px}.collection-card-info>small:last-child{font-size:8px}.collection-detail-hero{grid-template-columns:1fr;gap:14px;padding:12px}.collection-detail-art{min-height:170px}.collection-detail-art img{height:170px}.collection-detail-copy h1{margin:7px 0}.collection-detail-copy p{font-size:10px}.collection-detail-products-heading h2{font-size:19px}}
+
+/* Remove a grama pixelada sem alterar a cor verde do rodapé. */
+.site-footer::before,.site-footer:before{display:none!important;content:none!important}
+.footer-social-icon{background:#f5ead7;color:#432b4b;box-shadow:0 3px 0 #25172f}
+.footer-social-icon:hover{background:#fff8e5;box-shadow:0 6px 0 #25172f}
+.footer-social-icon:focus-visible{outline-color:#fff2b8}
+.header-products-trigger{color:#f4eedf}
+:root[data-sky-theme="day"] .header-products-trigger{color:#243b5c}

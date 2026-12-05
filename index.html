@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#172344" />
     <meta name="description" content="Akari Cards: cartas, boosters, acessórios e itens para colecionadores." />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
     <title>Akari Cards — cartas, boosters e acessórios</title>
     <script>
       (() => {
@@ -42,13 +43,28 @@
     </div>
 
     <header class="shop-header" id="inicio">
-      <a class="brand" href="#inicio" aria-label="Akari Cards, início">
+      <a class="brand" href="/" aria-label="Akari Cards, página inicial">
         <img class="brand-logo" src="/akari-cards-logo.png" alt="Akari Cards" />
       </a>
       <nav class="header-links" aria-label="Navegação principal">
-        <a href="/catalogo?secao=produtos">Produtos <span>⌄</span></a>
+        <div class="header-products" id="headerProductsMenu">
+          <button class="header-products-trigger" id="productsMenuButton" type="button" aria-expanded="false" aria-controls="productsDropdown">Produtos <span aria-hidden="true">⌄</span></button>
+          <div class="products-dropdown" id="productsDropdown">
+            <a class="products-dropdown-all" href="/catalogo">✦ &nbsp;Ver todo o catálogo</a>
+            <a href="/catalogo?categoria=booster-box">Booster Box</a>
+            <a href="/catalogo?categoria=combo-de-booster">Combo de Booster</a>
+            <a href="/catalogo?categoria=blister">Blister</a>
+            <a href="/catalogo?categoria=latas">Latas</a>
+            <a href="/catalogo?categoria=booster-avulso">Booster Avulso</a>
+            <a href="/catalogo?categoria=colecoes-especiais">Coleções Especiais</a>
+            <a href="/catalogo?categoria=sleeves">Sleeves</a>
+            <a href="/catalogo?categoria=top-loaders">Top Loaders</a>
+            <a href="/catalogo?categoria=cases-magneticas">Cases Magnéticas</a>
+            <a href="/catalogo?categoria=pastas-e-ficharios">Pastas e Fichários</a>
+          </div>
+        </div>
         <a href="/catalogo?secao=avulsas">Cartas</a>
-        <a href="/catalogo">Coleções</a>
+        <a href="/colecoes">Coleções</a>
       </nav>
       <label class="search-box" for="searchInput" id="headerSearch" hidden>
         <input id="searchInput" type="search" placeholder="Buscar na loja" autocomplete="off" />
@@ -68,7 +84,7 @@
       <section class="promo-carousel" aria-label="Destaques da loja">
         <div class="promo-track" id="promoTrack" aria-live="polite">
           <article class="promo-slide promo-image-slide is-active" data-fallback-banner>
-            <a class="promo-image-link" href="/catalogo" aria-label="Ver a coleção Reino Delta no catálogo">
+            <a class="promo-image-link" href="/colecao/reinado-delta" aria-label="Ver a coleção Reino Delta">
               <img src="/banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta, disponível na Akari Cards." />
             </a>
           </article>
@@ -108,11 +124,11 @@
           <div class="showcase-carousel"><div class="showcase-grid" id="homeNovidades"></div><button class="showcase-arrow" type="button" data-showcase-next="homeNovidades" aria-label="Ver mais novidades">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="avulsas">
-          <div class="showcase-heading"><div><h2>Cartas avulsas</h2><p>Cada carta com a condição declarada — e, nas mais caras, a foto da unidade que vai para você.</p></div><a href="/catalogo?secao=avulsas">Ver todas ›</a></div>
+          <div class="showcase-heading"><div><h2><span class="home-highlight">Cartas avulsas.</span></h2><p>Cada carta com sua condição declarada e, nas cartas de maior valor, fotos da própria unidade que será enviada ao cliente.</p></div><a href="/catalogo?secao=avulsas">Ver todas ›</a></div>
           <div class="showcase-carousel"><div class="showcase-grid showcase-singles-grid" id="homeAvulsas"></div><button class="showcase-arrow" type="button" data-showcase-next="homeAvulsas" aria-label="Ver mais cartas avulsas">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="protecao">
-          <div class="showcase-heading"><div><h2>Proteja suas cartas</h2><p>Sleeves, toploaders, cases e pastas para guardar a coleção.</p></div><a href="/catalogo?secao=protecao">Ver todos ›</a></div>
+          <div class="showcase-heading"><div><h2><span class="home-highlight">Proteja suas cartas.</span></h2><p>Sleeves, Top Loaders, cases e pastas para guardar e proteger sua coleção.</p></div><a href="/catalogo?secao=protecao">Ver todos ›</a></div>
           <div class="showcase-carousel"><div class="showcase-grid" id="homeProtecao"></div><button class="showcase-arrow" type="button" data-showcase-next="homeProtecao" aria-label="Ver mais acessórios">›</button></div>
         </section>
         <section class="home-showcase" data-home-section="explorar">
@@ -120,6 +136,29 @@
           <div class="showcase-carousel"><div class="showcase-grid" id="homeExplorar"></div><button class="showcase-arrow" type="button" data-showcase-next="homeExplorar" aria-label="Ver mais produtos">›</button></div>
         </section>
         <a class="home-catalog-link" href="/catalogo">Ver o catálogo completo <span id="homeCatalogCount"></span> ›</a>
+      </section>
+
+      <section class="collections-page" id="collectionsPage" hidden aria-labelledby="collectionsTitle">
+        <nav class="catalog-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><span>Coleções</span></nav>
+        <div class="collections-heading"><div><span class="eyebrow">EXPLORE POR EXPANSÃO</span><h1 id="collectionsTitle">Coleções</h1><p>Encontre cartas por coleção, idioma e disponibilidade.</p></div><strong id="collectionsCount">0 coleções</strong></div>
+        <div class="collections-filters">
+          <div class="collection-language-filters" id="collectionLanguageFilters" role="group" aria-label="Filtrar idioma">
+            <button type="button" class="collection-filter-chip is-active" data-collection-language="">Todas <span>0</span></button>
+            <button type="button" class="collection-filter-chip" data-collection-language="pt">Português <span>0</span></button>
+            <button type="button" class="collection-filter-chip" data-collection-language="en">Inglês <span>0</span></button>
+            <button type="button" class="collection-filter-chip" data-collection-language="ja">Japonês <span>0</span></button>
+            <button type="button" class="collection-filter-chip" data-collection-language="zh">Chinês <span>0</span></button>
+          </div>
+          <label class="collections-available-filter"><input id="onlyCollectionsAvailable" type="checkbox" /> Só com produto à venda</label>
+        </div>
+        <div class="collection-year-groups" id="collectionYearGroups" aria-live="polite"><p class="collections-empty">Carregando coleções…</p></div>
+      </section>
+
+      <section class="collection-detail-page" id="collectionDetailPage" hidden aria-labelledby="collectionDetailTitle">
+        <nav class="catalog-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><a href="/colecoes">Coleções</a><span>›</span><span id="collectionDetailBreadcrumb">Coleção</span></nav>
+        <div class="collection-detail-hero"><div class="collection-detail-art" id="collectionDetailArt"></div><div class="collection-detail-copy"><span class="eyebrow" id="collectionDetailMeta"></span><h1 id="collectionDetailTitle"></h1><p id="collectionDetailDescription"></p><a class="collection-back-link" href="/colecoes">← Ver todas as coleções</a></div></div>
+        <div class="collection-detail-products-heading"><h2>Cartas e produtos desta coleção</h2><span id="collectionDetailProductCount"></span></div>
+        <div class="collection-detail-products" id="collectionDetailProducts"></div>
       </section>
 
       <section class="catalog-section" id="catalogo" aria-labelledby="catalogTitle" hidden>
@@ -286,6 +325,7 @@
           <a href="/catalogo?secao=produtos">Produtos lacrados</a>
           <a href="/catalogo?secao=avulsas">Cartas avulsas</a>
           <a href="/catalogo?secao=protecao">Proteção de cartas</a>
+          <a href="/colecoes">Coleções</a>
         </nav>
         <nav class="footer-column" aria-label="Ajuda">
           <h3>ajuda</h3>
