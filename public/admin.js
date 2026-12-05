@@ -9,6 +9,7 @@ let editingImageUrl = "";
 let editingBannerId = null;
 let editingBannerImageUrl = "";
 let editingMobileBannerImageUrl = "";
+let editingCollectionImageUrl = "";
 let collectionSlugIsManual = false;
 
 const $ = selector => document.querySelector(selector);
@@ -95,7 +96,11 @@ async function loadProducts() {
   holder.innerHTML = '<div class="loading-card">Carregando produtos…</div>';
   try {
     ({ products } = await api("/api/admin/products"));
-    holder.innerHTML = products.length ? products.map(productRow).join("") : '<div class="empty-state">Ainda não há produtos. Use “Novo produto” para adicionar o primeiro.</div>';
+    const inventoryGroups = [
+      ["Produtos lacrados e acessórios", products.filter(product => product.catalogSection !== "avulsas"), "Ainda não há produtos lacrados ou acessórios."],
+      ["Cartas avulsas", products.filter(product => product.catalogSection === "avulsas"), "Ainda não há cartas avulsas cadastradas."]
+    ];
+    holder.innerHTML = inventoryGroups.map(([title, items, empty]) => `<section class="inventory-group"><div class="inventory-group-heading"><h3>${title}</h3><span>${items.length} ${items.length === 1 ? "item" : "itens"}</span></div><div class="product-list">${items.length ? items.map(productRow).join("") : `<div class="empty-state">${empty}</div>`}</div></section>`).join("");
   } catch (error) {
     holder.innerHTML = `<div class="empty-state">${esc(error.message)}</div>`;
     flash(error.message, true);
@@ -107,7 +112,9 @@ function bannerRow(banner) {
   return `<article class="banner-row ${active ? "" : "is-hidden"}" data-banner-row="${esc(banner.id)}"><img src="${esc(banner.image_url)}" alt="" /><div class="banner-row-footer"><div><strong>${esc(banner.title)}</strong><small>${active ? "Visível na página inicial" : "Oculto na página inicial"}${banner.mobile_image_url ? " · arte mobile definida" : " · mesma arte em todas as telas"}${linkedCollection ? ` · abre ${esc(linkedCollection.name)}` : ""}</small></div><div><button type="button" class="row-action" data-edit-banner="${esc(banner.id)}">Alterar</button><button type="button" class="row-action" data-toggle-banner="${esc(banner.id)}">${active ? "Ocultar" : "Mostrar"}</button><button type="button" class="row-action danger" data-delete-banner="${esc(banner.id)}">Excluir</button></div></div></article>`;
 }
 function collectionRow(collection) {
-  return `<article class="collection-row ${collection.active ? "" : "is-hidden"}"><div><strong>${esc(collection.name)}</strong><small>/${esc(collection.slug)} · ${collection.productCount || 0} produto(s) · ${collection.bannerCount || 0} banner(s)${collection.active ? "" : " · oculta"}</small></div><div class="row-actions"><button type="button" class="row-action" data-edit-collection="${esc(collection.id)}">Editar</button><button type="button" class="row-action danger" data-delete-collection="${esc(collection.id)}">Excluir</button></div></article>`;
+  const image = collection.imageUrl ? `<img class="collection-row-image" src="${esc(collection.imageUrl)}" alt="" />` : '<span class="collection-row-image collection-row-placeholder">✦</span>';
+  const metadata = [collection.code, collection.language, collection.releaseYear, collection.cardCount === null || collection.cardCount === undefined ? "" : `${collection.cardCount} cartas`].filter(Boolean).join(" · ");
+  return `<article class="collection-row ${collection.active ? "" : "is-hidden"}">${image}<div class="collection-row-copy"><strong>${esc(collection.name)}</strong><small>/${esc(collection.slug)}${metadata ? ` · ${esc(metadata)}` : ""} · ${collection.productCount || 0} produto(s) · ${collection.bannerCount || 0} banner(s)${collection.active ? "" : " · oculta"}</small></div><div class="row-actions"><button type="button" class="row-action" data-edit-collection="${esc(collection.id)}">Editar</button><button type="button" class="row-action danger" data-delete-collection="${esc(collection.id)}">Excluir</button></div></article>`;
 }
 function fillCollectionSelects() {
   const productSelect = productForm.elements.namedItem("collectionId");
@@ -268,6 +275,8 @@ collectionForm.elements.namedItem("slug").addEventListener("input", () => { coll
 $("#cancelCollectionEdit").addEventListener("click", () => {
   collectionForm.reset();
   collectionForm.elements.namedItem("collectionId").value = "";
+  editingCollectionImageUrl = "";
+  $("#collectionPreview").hidden = true;
   $("#collectionFormTitle").textContent = "Criar coleção";
   $("#cancelCollectionEdit").hidden = true;
   collectionSlugIsManual = false;
@@ -276,13 +285,16 @@ collectionForm.addEventListener("submit", async event => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
   const id = String(form.get("collectionId") || "");
-  const payload = { name: form.get("name"), slug: slugify(form.get("slug")), description: form.get("description"), active: form.get("active") === "on" };
+  const payload = { name: form.get("name"), slug: slugify(form.get("slug")), description: form.get("description"), code: form.get("setCode"), language: form.get("language"), releaseYear: form.get("releaseYear"), releaseDate: form.get("releaseDate"), cardCount: form.get("cardCount"), active: form.get("active") === "on" };
   const button = event.currentTarget.querySelector('button[type="submit"]');
   try {
     setBusy(button, true, "Salvando coleção…");
+    payload.imageUrl = (await uploadImage(form.get("image"))) || editingCollectionImageUrl;
     await api(id ? `/api/admin/collections/${encodeURIComponent(id)}` : "/api/admin/collections", { method: id ? "PUT" : "POST", body: JSON.stringify(payload) });
     collectionForm.reset();
     collectionForm.elements.namedItem("collectionId").value = "";
+    editingCollectionImageUrl = "";
+    $("#collectionPreview").hidden = true;
     $("#collectionFormTitle").textContent = "Criar coleção";
     $("#cancelCollectionEdit").hidden = true;
     collectionSlugIsManual = false;
@@ -302,7 +314,16 @@ $("#collectionList").addEventListener("click", async event => {
     collectionForm.elements.namedItem("name").value = collection.name;
     collectionForm.elements.namedItem("slug").value = collection.slug;
     collectionForm.elements.namedItem("description").value = collection.description || "";
+    collectionForm.elements.namedItem("setCode").value = collection.code || "";
+    collectionForm.elements.namedItem("language").value = collection.language || "";
+    collectionForm.elements.namedItem("releaseYear").value = collection.releaseYear || "";
+    collectionForm.elements.namedItem("releaseDate").value = collection.releaseDate || "";
+    collectionForm.elements.namedItem("cardCount").value = collection.cardCount ?? "";
     collectionForm.elements.namedItem("active").checked = collection.active;
+    editingCollectionImageUrl = collection.imageUrl || "";
+    const preview = $("#collectionPreview");
+    preview.hidden = !editingCollectionImageUrl;
+    if (editingCollectionImageUrl) preview.src = editingCollectionImageUrl;
     $("#collectionFormTitle").textContent = "Alterar coleção";
     $("#cancelCollectionEdit").hidden = false;
     collectionSlugIsManual = false;
@@ -314,6 +335,14 @@ $("#collectionList").addEventListener("click", async event => {
     try { await api(`/api/admin/collections/${encodeURIComponent(collection.id)}`, { method: "DELETE" }); flash("Coleção removida. Produtos e banners foram mantidos."); await loadCollections(); await Promise.all([loadProducts(), loadBanners()]); }
     catch (error) { flash(error.message, true); }
   }
+});
+
+collectionForm.elements.namedItem("image").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  const preview = $("#collectionPreview");
+  if (!file) { preview.hidden = !editingCollectionImageUrl; return; }
+  preview.src = await readFileAsDataUrl(file);
+  preview.hidden = false;
 });
 
 bannerForm.elements.namedItem("image").addEventListener("change", async event => {

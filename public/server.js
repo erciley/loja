@@ -91,7 +91,46 @@ function missingMobileBannerColumn(error) {
 }
 
 function formatCollection(row) {
-  return { id: row.id, name: row.name, slug: row.slug, description: row.description || "", active: row.is_active !== false, sortOrder: Number(row.sort_order) || 0 };
+  return { id: row.id, name: row.name, slug: row.slug, description: row.description || "", code: row.set_code || "", language: row.language || "", releaseYear: Number(row.release_year) || (row.release_date ? Number(String(row.release_date).slice(0, 4)) : null), releaseDate: row.release_date || "", cardCount: row.card_count === null || row.card_count === undefined ? null : Number(row.card_count), imageUrl: row.image_url || "", active: row.is_active !== false, sortOrder: Number(row.sort_order) || 0 };
+}
+
+function cleanCollectionInput(body = {}, partial = false) {
+  const fields = {};
+  const include = key => !partial || Object.hasOwn(body, key);
+  const name = String(body.name || "").trim().slice(0, 120);
+  if (include("name")) fields.name = name;
+  if (include("slug") || (!partial && !body.slug)) fields.slug = slugify(body.slug || name);
+  if (include("description")) fields.description = String(body.description || "").trim().slice(0, 500);
+  if (include("imageUrl")) fields.image_url = String(body.imageUrl || "").trim().slice(0, 1000);
+  if (include("code")) fields.set_code = String(body.code || "").trim().slice(0, 24);
+  if (include("language")) {
+    const language = String(body.language || "").trim();
+    if (!["", "pt", "en", "ja", "zh"].includes(language)) throw new Error("Escolha um idioma válido para a coleção.");
+    fields.language = language;
+  }
+  if (include("releaseYear")) {
+    const year = body.releaseYear === "" || body.releaseYear === null || body.releaseYear === undefined ? null : Number(body.releaseYear);
+    if (year !== null && (!Number.isInteger(year) || year < 1990 || year > 2100)) throw new Error("Informe um ano de lançamento válido.");
+    fields.release_year = year;
+  }
+  if (include("releaseDate")) {
+    const date = String(body.releaseDate || "").trim();
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) throw new Error("Informe uma data de lançamento válida.");
+    fields.release_date = date || null;
+  }
+  if (include("cardCount")) {
+    const count = body.cardCount === "" || body.cardCount === null || body.cardCount === undefined ? null : Number(body.cardCount);
+    if (count !== null && (!Number.isInteger(count) || count < 0)) throw new Error("A quantidade de cartas precisa ser um número inteiro maior ou igual a zero.");
+    fields.card_count = count;
+  }
+  if (include("active")) fields.is_active = body.active !== false;
+  if (include("sortOrder")) fields.sort_order = Math.max(0, Math.min(999, Number(body.sortOrder) || 0));
+  return fields;
+}
+function collectionWriteError(error) {
+  if (["42703", "PGRST204"].includes(error?.code) || /column .*store_collections|column .*does not exist/i.test(String(error?.message || ""))) return "Atualize as colunas das coleções no Supabase executando supabase/collections-metadata.sql.";
+  if (String(error?.message || "").includes("duplicate key")) return "Já existe uma coleção com esse endereço curto.";
+  return formatError(error);
 }
 
 async function getStoreProducts() {
@@ -250,7 +289,7 @@ app.get("/api/banners", async (_req, res) => {
 
 app.get("/api/collections", async (_req, res) => {
   try {
-    const { data, error } = await getAdmin().from("store_collections").select("id,name,slug,description,is_active,sort_order").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
+    const { data, error } = await getAdmin().from("store_collections").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
     if (error) {
       if (missingPanelTable(error)) return res.json({ collections: [] });
       throw error;
@@ -283,25 +322,21 @@ app.get("/api/admin/collections", requireAdmin(async (_req, res) => {
 }));
 
 app.post("/api/admin/collections", requireAdmin(async (req, res) => {
-  const name = String(req.body.name || "").trim().slice(0, 120);
-  const slug = slugify(req.body.slug || name);
-  const description = String(req.body.description || "").trim().slice(0, 500);
-  if (!name || !slug) return res.status(400).json({ error: "Informe o nome da coleção." });
-  const { data, error } = await getAdmin().from("store_collections").insert({ name, slug, description, is_active: req.body.active !== false, sort_order: Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0)) }).select("*").single();
-  if (error) return res.status(400).json({ error: missingPanelTable(error) ? "Execute supabase/admin-panel.sql no SQL Editor do Supabase para criar as coleções." : error.message.includes("duplicate key") ? "Já existe uma coleção com esse endereço curto." : formatError(error) });
+  let fields;
+  try { fields = cleanCollectionInput(req.body); }
+  catch (error) { return res.status(400).json({ error: error.message }); }
+  if (!fields.name || !fields.slug) return res.status(400).json({ error: "Informe o nome da coleção." });
+  const { data, error } = await getAdmin().from("store_collections").insert(fields).select("*").single();
+  if (error) return res.status(400).json({ error: missingPanelTable(error) ? "Execute supabase/admin-panel.sql no SQL Editor do Supabase para criar as coleções." : collectionWriteError(error) });
   res.status(201).json({ collection: formatCollection(data) });
 }));
 
 app.put("/api/admin/collections/:id", requireAdmin(async (req, res) => {
-  const name = req.body.name === undefined ? undefined : String(req.body.name).trim().slice(0, 120);
-  const patch = {};
-  if (name !== undefined) patch.name = name;
-  if (req.body.slug !== undefined) patch.slug = slugify(req.body.slug || name);
-  if (req.body.description !== undefined) patch.description = String(req.body.description).trim().slice(0, 500);
-  if (req.body.active !== undefined) patch.is_active = Boolean(req.body.active);
-  if (req.body.sortOrder !== undefined) patch.sort_order = Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0));
+  let patch;
+  try { patch = cleanCollectionInput(req.body, true); }
+  catch (error) { return res.status(400).json({ error: error.message }); }
   const { data, error } = await getAdmin().from("store_collections").update(patch).eq("id", req.params.id).select("*").maybeSingle();
-  if (error) return res.status(400).json({ error: error.message.includes("duplicate key") ? "Já existe uma coleção com esse endereço curto." : formatError(error) });
+  if (error) return res.status(400).json({ error: collectionWriteError(error) });
   if (!data) return res.status(404).json({ error: "Coleção não encontrada." });
   res.json({ collection: formatCollection(data) });
 }));
@@ -372,8 +407,15 @@ app.post("/api/admin/banners", requireAdmin(async (req, res) => {
   if (collectionId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(collectionId)) return res.status(400).json({ error: "Escolha uma coleção válida." });
   const row = { title: title.slice(0, 120), alt_text: String(req.body.altText || title).trim().slice(0, 250), image_url: imageUrl.slice(0, 1000), mobile_image_url: String(req.body.mobileImageUrl || "").trim().slice(0, 1000), link_url: safeLink(req.body.linkUrl), collection_id: collectionId || null, is_active: req.body.active !== false, sort_order: Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0)) };
   try {
-    const { data, error } = await getAdmin().from("store_banners").insert(row).select("*").single();
-    if (error) throw new Error(missingMobileBannerColumn(error) ? "Para salvar a imagem de celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase." : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    const admin = getAdmin();
+    let result = await admin.from("store_banners").insert(row).select("*").single();
+    if (result.error && missingMobileBannerColumn(result.error) && !row.mobile_image_url) {
+      const desktopBanner = { ...row };
+      delete desktopBanner.mobile_image_url;
+      result = await admin.from("store_banners").insert(desktopBanner).select("*").single();
+    }
+    const { data, error } = result;
+    if (error) throw new Error(missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase. Banners apenas para computador podem ser salvos sem essa coluna." : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
     res.status(201).json({ banner: data });
   } catch (error) { res.status(503).json({ error: formatError(error) }); }
 }));
@@ -389,8 +431,14 @@ app.put("/api/admin/banners/:id", requireAdmin(async (req, res) => {
   }
   if (req.body.active !== undefined) patch.is_active = Boolean(req.body.active);
   if (req.body.sortOrder !== undefined) patch.sort_order = Math.max(0, Math.min(999, Number(req.body.sortOrder) || 0));
-  const { data, error } = await getAdmin().from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
-    if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? "Para salvar a imagem de celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase." : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  const admin = getAdmin();
+  let result = await admin.from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
+  if (result.error && missingMobileBannerColumn(result.error) && !patch.mobile_image_url) {
+    delete patch.mobile_image_url;
+    result = await admin.from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
+  }
+  const { data, error } = result;
+  if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase." : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
   if (!data) return res.status(404).json({ error: "Banner não encontrado." });
   res.json({ banner: data });
 }));
@@ -643,9 +691,11 @@ app.post("/api/webhooks/infinitepay", async (req, res) => {
 });
 
 app.get("/admin", (_req, res) => res.sendFile(path.join(here, "admin.html")));
+app.get("/colecoes", (_req, res) => res.sendFile(path.join(here, "index.html")));
+app.get("/colecao/:slug", (_req, res) => res.sendFile(path.join(here, "index.html")));
 app.get("/catalogo", (_req, res) => res.sendFile(path.join(here, "index.html")));
 app.get("/produto/:id", (req, res, next) => /^[a-z0-9][a-z0-9-]{1,79}$/i.test(req.params.id) ? res.sendFile(path.join(here, "index.html")) : next());
-const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"], ["/akari-cards-logo.png", "akari-cards-logo.png"], ["/litwick-pixel.png", "litwick-pixel.png"], ["/lampent-pixel.png", "lampent-pixel.png"], ["/chandelure-pixel.png", "chandelure-pixel.png"], ["/pixel-grass-divider.svg", "pixel-grass-divider.svg"]]);
+const publicFiles = new Map([["/", "index.html"], ["/index.html", "index.html"], ["/styles.css", "styles.css"], ["/app.js", "app.js"], ["/products.js", "products.js"], ["/integracoes.html", "integracoes.html"], ["/integracoes.js", "integracoes.js"], ["/admin.html", "admin.html"], ["/admin.js", "admin.js"], ["/admin.css", "admin.css"], ["/admin-extra.css", "admin-extra.css"], ["/favicon.png", "favicon.png"], ["/favicon.svg", "favicon.svg"], ["/banner-reinado-delta.png", "banner-reinado-delta.png"], ["/akari-cards-logo.png", "akari-cards-logo.png"], ["/litwick-pixel.png", "litwick-pixel.png"], ["/lampent-pixel.png", "lampent-pixel.png"], ["/chandelure-pixel.png", "chandelure-pixel.png"], ["/pixel-grass-divider.svg", "pixel-grass-divider.svg"]]);
 for (const [route, file] of publicFiles) app.get(route, (_req, res) => res.sendFile(path.join(here, file)));
 if (!process.env.VERCEL) app.listen(port, () => console.log(`Loja disponível em http://localhost:${port}`));
 

@@ -2,6 +2,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/catalogo", "destination": "/" },
+    { "source": "/colecoes", "destination": "/" },
+    { "source": "/colecao/:slug", "destination": "/" },
     { "source": "/produto/:id", "destination": "/" }
   ]
 }
