@@ -538,3 +538,4 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .benefit:nth-child(2) .benefit-icon{background:#eee2fa;color:#a9646b}
 .stock-status,.showcase-grid .stock-status{color:#94616c}
 @media(max-width:640px){.site-footer{padding-top:78px}}
+.password-input-row{display:flex;align-items:stretch;gap:7px;width:100%}.password-input-row input{flex:1;min-width:0;width:100%}.password-toggle{flex:0 0 auto;min-width:62px;padding:0 10px;border:1px solid #e5e2eb;border-radius:8px;background:#f6f1e4;color:#2b3553;font:inherit;font-size:10px;font-weight:700;cursor:pointer}.field-help{font-size:8px;line-height:1.5;color:#858190;font-weight:500}.account-form .field-help{margin-top:-2px}

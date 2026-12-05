@@ -203,9 +203,17 @@
         <button class="icon-button account-close" id="closeAccount" type="button" aria-label="Fechar">×</button>
         <div id="authPanel">
           <span class="eyebrow">SUA COLEÇÃO, DO SEU JEITO</span><h2 id="accountTitle">Acesse sua conta</h2>
-          <p class="account-intro">Entre para guardar seus dados e acompanhar seus pedidos.</p>
+          <p class="account-intro" id="accountIntro">Entre para guardar seus dados e acompanhar seus pedidos.</p>
           <form class="account-form" id="signInForm"><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" required /></label><button class="button button-dark" type="submit">Entrar</button></form>
-          <form class="account-form" id="signUpForm" hidden><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>E-mail<input name="email" type="email" autocomplete="email" required /></label><label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required /></label><button class="button button-dark" type="submit">Criar minha conta</button></form>
+          <form class="account-form" id="signUpForm" hidden>
+            <label>Seu nome<input name="full_name" autocomplete="name" required /></label>
+            <label>E-mail<input name="email" type="email" autocomplete="email" required /><small class="field-help">É para onde vão as confirmações do pedido.</small></label>
+            <label>WhatsApp (opcional)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="11 98765-4321" /><small class="field-help">Para avisos rápidos sobre o seu pedido, como o código de rastreio.</small></label>
+            <label>Senha<span class="password-input-row"><input id="signUpPassword" name="password" type="password" autocomplete="new-password" minlength="10" required /><button class="password-toggle" type="button" data-password-toggle="signUpPassword" aria-pressed="false">mostrar</button></span><small class="field-help">Use pelo menos 10 caracteres e uma senha exclusiva.</small></label>
+            <label>Confirmar senha<span class="password-input-row"><input id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password" minlength="10" required /><button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-pressed="false">mostrar</button></span></label>
+            <button class="button button-dark" type="submit">Criar conta</button>
+          </form>
+          <button class="account-switch" id="resendConfirmation" type="button" hidden>Reenviar e-mail de confirmação</button>
           <button class="account-switch" id="switchAccountMode" type="button">Ainda não tem conta? <strong>Criar conta</strong></button>
         </div>
         <div id="profilePanel" hidden>
