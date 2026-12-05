@@ -61,7 +61,7 @@ async function showDashboard() {
 async function initialize() {
   try {
     const response = await fetch("/api/config");
-    if (!response.ok) throw new Error("Não consegui falar com o servidor da loja. Abra o arquivo INICIAR-LOJA.bat e tente novamente.");
+    if (!response.ok) throw new Error("A API da loja não foi encontrada na Vercel. Verifique se o projeto foi publicado com o servidor Express habilitado e tente novamente.");
     const config = await response.json();
     if (!config.authReady) throw new Error("A conexão de contas do Supabase ainda não está pronta no servidor.");
     const { createClient } = await import(sdkUrl);
