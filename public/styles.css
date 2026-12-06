@@ -525,7 +525,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
   .brand-logo{width:116px;max-height:42px}
   .header-links{grid-column:1/-1;grid-row:2;gap:22px;padding:3px 0}
   .header-links a{font-size:14px}
-  .search-box{grid-column:1/-1;grid-row:3;width:100%;height:38px}
+  .search-box{grid-column:1/-1;grid-row:3;justify-self:center;width:100%;max-width:min(84vw,300px);height:36px}
   .account-actions{grid-column:2;grid-row:1;gap:7px}
   .account-link{font-size:12px}
   .create-account{height:35px;padding:0 10px;font-size:11px}
@@ -742,11 +742,12 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .header-products-trigger{border:0;padding:0;background:transparent;color:#f4eedf;font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:700;font-style:italic;white-space:nowrap;cursor:pointer}
 .header-products-trigger span{font-family:'Nunito Sans',Arial,sans-serif;font-size:13px;margin-left:4px}
 .header-products-trigger:hover,.header-products-trigger:focus-visible{color:#f29ddd;outline:0}
-.products-dropdown{position:absolute;z-index:40;top:calc(100% + 17px);left:-12px;display:none;width:245px;max-height:min(70vh,560px);overflow:auto;padding:8px;border:1px solid #dfcfac;border-radius:5px;background:#f5ead7;color:#30415f;box-shadow:0 10px 28px #17122650}
-.header-products:hover .products-dropdown,.header-products:focus-within .products-dropdown,.header-products.is-open .products-dropdown{display:grid}
-.products-dropdown a{display:block;padding:8px 9px;border-radius:3px;color:#405775;font:600 11px 'DM Sans',Arial,sans-serif;white-space:normal}
-.products-dropdown a:hover,.products-dropdown a:focus-visible{background:#f5dff0;color:#543958;outline:0}
-.products-dropdown .products-dropdown-all{margin-bottom:4px;padding-bottom:10px;border-bottom:1px solid #dfcfac;color:#314464;font:italic 700 12px Fraunces,Georgia,serif}
+.products-dropdown{position:absolute;z-index:40;top:100%;left:-12px;display:none;width:245px;max-height:min(70vh,560px);overflow:auto;padding:8px;border:1px solid #dfcfac;border-radius:5px;background:#382644;color:#f5ead7;box-shadow:0 10px 28px #17122650}
+.header-products.is-open .products-dropdown{display:grid}
+.products-dropdown a{display:block;padding:8px 9px;border-radius:3px;color:#f5ead7!important;font:600 11px 'DM Sans',Arial,sans-serif;white-space:normal}
+.products-dropdown a:hover,.products-dropdown a:focus-visible{background:#f19cde;color:#253351!important;outline:0}
+.products-dropdown .products-dropdown-all{margin-bottom:4px;padding-bottom:10px;border-bottom:1px solid #73546f;color:#fff0d5!important;font:italic 700 12px Fraunces,Georgia,serif}
+.showcase-empty-state{grid-column:1/-1;margin:0;padding:16px 18px;border:1px dashed #dfcfac;border-radius:8px;background:#f5ead7;color:#30415f;font-size:12px;font-weight:700;line-height:1.55}
 .home-highlight{color:#a97d13}
 :root[data-sky-theme="sunset"] .home-highlight{color:#f1d456}
 .collections-page,.collection-detail-page{width:min(1144px,calc(100% - 40px));margin:34px auto 74px;color:#30415f}
@@ -797,7 +798,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .site-footer .footer-social-icon .social-dot{fill:currentColor}
 .site-footer .footer-social-icon:hover{background:#fff9e9;box-shadow:0 6px 0 #25172f}
 @media(max-width:900px){.collection-card-grid,.collection-detail-products{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:680px){.shop-header{grid-template-columns:130px minmax(180px,1fr) auto}.brand-logo{width:124px}.header-products-trigger{font-size:13px}.products-dropdown{top:calc(100% + 12px);left:0;width:min(260px,calc(100vw - 26px));max-height:65vh}.products-dropdown a{padding:9px}.collections-page,.collection-detail-page{width:calc(100% - 24px);margin:23px auto 48px}.collections-heading{align-items:flex-start}.collections-heading h1,.collection-detail-copy h1{font-size:29px}.collections-heading p{font-size:10px}.collections-heading>strong{padding-top:26px;font-size:10px}.collections-filters{align-items:flex-start;flex-direction:column}.collection-language-filters{gap:5px}.collection-filter-chip{padding:7px 8px;font-size:9px}.collections-available-filter{font-size:9px}.collection-card-grid,.collection-detail-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.collection-card-info{padding:8px;min-height:58px}.collection-card-info strong{font-size:10px}.collection-card-info>small:last-child{font-size:8px}.collection-detail-hero{grid-template-columns:1fr;gap:14px;padding:12px}.collection-detail-art{min-height:170px}.collection-detail-art img{height:170px}.collection-detail-copy h1{margin:7px 0}.collection-detail-copy p{font-size:10px}.collection-detail-products-heading h2{font-size:19px}}
+@media(max-width:680px){.shop-header{grid-template-columns:130px minmax(180px,1fr) auto}.brand-logo{width:124px}.header-products-trigger{font-size:13px}.products-dropdown{top:100%;left:0;width:min(260px,calc(100vw - 26px));max-height:65vh}.products-dropdown a{padding:9px}.collections-page,.collection-detail-page{width:calc(100% - 24px);margin:23px auto 48px}.collections-heading{align-items:flex-start}.collections-heading h1,.collection-detail-copy h1{font-size:29px}.collections-heading p{font-size:10px}.collections-heading>strong{padding-top:26px;font-size:10px}.collections-filters{align-items:flex-start;flex-direction:column}.collection-language-filters{gap:5px}.collection-filter-chip{padding:7px 8px;font-size:9px}.collections-available-filter{font-size:9px}.collection-card-grid,.collection-detail-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.collection-card-info{padding:8px;min-height:58px}.collection-card-info strong{font-size:10px}.collection-card-info>small:last-child{font-size:8px}.collection-detail-hero{grid-template-columns:1fr;gap:14px;padding:12px}.collection-detail-art{min-height:170px}.collection-detail-art img{height:170px}.collection-detail-copy h1{margin:7px 0}.collection-detail-copy p{font-size:10px}.collection-detail-products-heading h2{font-size:19px}}
 
 /* Remove a grama pixelada sem alterar a cor verde do rodapé. */
 .site-footer::before,.site-footer:before{display:none!important;content:none!important}
@@ -806,3 +807,6 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .footer-social-icon:focus-visible{outline-color:#fff2b8}
 .header-products-trigger{color:#f4eedf}
 :root[data-sky-theme="day"] .header-products-trigger{color:#243b5c}
+/* The open bag and its backdrop must cover the header cart button. */
+.drawer-backdrop{z-index:999}
+.cart-drawer{z-index:1000}

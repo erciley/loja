@@ -183,8 +183,16 @@ function renderHomeSections() {
   ];
   for (const [name, selector, predicate] of sections) {
     const items = products.filter(product => predicate(product) && product.active !== false);
-    document.querySelector(selector).innerHTML = items.map(productCard).join("");
-    document.querySelector(`[data-home-section="${name}"]`).hidden = items.length === 0 && !["avulsas", "protecao"].includes(name);
+    const emptyMessages = {
+      novidades: "Novidades em breve. Estamos preparando novos achados para você.",
+      avulsas: "Nenhuma carta avulsa disponível neste momento.",
+      protecao: "Novos itens para proteger sua coleção chegam em breve.",
+      explorar: "Novos produtos estarão disponíveis em breve."
+    };
+    document.querySelector(selector).innerHTML = items.length
+      ? items.map(productCard).join("")
+      : `<p class="showcase-empty-state">${emptyMessages[name]}</p>`;
+    document.querySelector(`[data-home-section="${name}"]`).hidden = false;
     const nextButton = document.querySelector(`[data-showcase-next="${selector.slice(1)}"]`);
     const visibleCards = window.matchMedia("(max-width: 680px)").matches ? 2 : selector === "#homeAvulsas" ? 5 : 4;
     if (nextButton) nextButton.hidden = items.length <= visibleCards;
@@ -764,21 +772,26 @@ document.querySelector("#onlyCollectionsAvailable").addEventListener("change", e
 });
 const productsMenu = document.querySelector("#headerProductsMenu");
 const productsMenuButton = document.querySelector("#productsMenuButton");
-productsMenuButton.addEventListener("click", () => {
-  const open = productsMenu.classList.toggle("is-open");
+function setProductsMenuOpen(open) {
+  productsMenu.classList.toggle("is-open", open);
   productsMenuButton.setAttribute("aria-expanded", String(open));
+}
+const productsMenuCanHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+productsMenu.addEventListener("pointerenter", event => {
+  if (productsMenuCanHover.matches && event.pointerType !== "touch") setProductsMenuOpen(true);
+});
+productsMenu.addEventListener("pointerleave", event => {
+  if (productsMenuCanHover.matches && event.pointerType !== "touch") setProductsMenuOpen(false);
+});
+productsMenuButton.addEventListener("click", () => {
+  const open = productsMenuCanHover.matches || !productsMenu.classList.contains("is-open");
+  setProductsMenuOpen(open);
 });
 document.addEventListener("click", event => {
-  if (!productsMenu.contains(event.target)) {
-    productsMenu.classList.remove("is-open");
-    productsMenuButton.setAttribute("aria-expanded", "false");
-  }
+  if (!productsMenu.contains(event.target)) setProductsMenuOpen(false);
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    productsMenu.classList.remove("is-open");
-    productsMenuButton.setAttribute("aria-expanded", "false");
-  }
+  if (event.key === "Escape") setProductsMenuOpen(false);
 });
 document.querySelector("#languageFilters").addEventListener("click", event => {
   const button = event.target.closest("[data-language-filter]");

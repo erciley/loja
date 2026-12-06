@@ -36,7 +36,12 @@ async function api(url, options = {}) {
     headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}), ...(options.headers || {}) }
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Não consegui concluir essa ação.");
+  if (!response.ok) {
+    const fallback = response.status === 413
+      ? "O servidor recusou o envio por causa do tamanho da imagem. Escolha uma imagem menor e tente novamente."
+      : `Não consegui concluir essa ação (HTTP ${response.status}).`;
+    throw new Error(data.error || fallback);
+  }
   return data;
 }
 function showLogin(message = "") {
@@ -160,11 +165,45 @@ function readFileAsDataUrl(file) {
     reader.readAsDataURL(file);
   });
 }
-async function uploadImage(file) {
+async function compressBannerImage(file) {
+  const sourceLimit = 32 * 1024 * 1024;
+  const requestSafeLimit = 2.8 * 1024 * 1024;
+  if (file.size > sourceLimit) throw new Error("A imagem original precisa ter até 32 MB para ser preparada.");
+  if (file.size <= 2.5 * 1024 * 1024) return file;
+
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); }
+  catch { throw new Error("Não consegui preparar essa imagem. Escolha um arquivo JPG, PNG, WebP ou AVIF."); }
+  try {
+    let scale = Math.min(1, 2400 / bitmap.width, 2400 / bitmap.height);
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Não consegui preparar a imagem do banner.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.9, 0.84, 0.78]) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+        if (!blob) throw new Error("Não consegui compactar a imagem do banner.");
+        if (blob.size <= requestSafeLimit) {
+          const type = blob.type || "image/png";
+          const extension = type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : "webp";
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "banner";
+          return new File([blob], `${baseName}.${extension}`, { type, lastModified: file.lastModified });
+        }
+      }
+      scale *= 0.82;
+    }
+    throw new Error("A imagem continuou muito pesada após a otimização. Reduza as dimensões e tente novamente.");
+  } finally { bitmap.close?.(); }
+}
+async function uploadImage(file, { forBanner = false } = {}) {
   if (!file || !file.size) return "";
-  if (file.size > 6 * 1024 * 1024) throw new Error("A imagem precisa ter até 6 MB.");
-  const dataUrl = await readFileAsDataUrl(file);
-  const result = await api("/api/admin/assets", { method: "POST", body: JSON.stringify({ name: file.name, contentType: file.type, base64: dataUrl }) });
+  const uploadFile = forBanner ? await compressBannerImage(file) : file;
+  if (!forBanner && uploadFile.size > 6 * 1024 * 1024) throw new Error("A imagem precisa ter até 6 MB.");
+  const dataUrl = await readFileAsDataUrl(uploadFile);
+  const result = await api("/api/admin/assets", { method: "POST", body: JSON.stringify({ name: uploadFile.name, contentType: uploadFile.type, base64: dataUrl }) });
   return result.imageUrl;
 }
 function openProductEditor(product = null) {
@@ -381,10 +420,10 @@ bannerForm.addEventListener("submit", async event => {
   const form = new FormData(event.currentTarget);
   try {
     setBusy(button, true, "Salvando banner…");
-    const imageUrl = (await uploadImage(form.get("image"))) || editingBannerImageUrl;
+    const imageUrl = (await uploadImage(form.get("image"), { forBanner: true })) || editingBannerImageUrl;
     if (!imageUrl) throw new Error("Escolha a imagem do banner.");
     const mobileImageEnabled = form.get("mobileImageEnabled") === "on";
-    const mobileImageUrl = mobileImageEnabled ? (await uploadImage(form.get("mobileImage")) || editingMobileBannerImageUrl) : "";
+    const mobileImageUrl = mobileImageEnabled ? (await uploadImage(form.get("mobileImage"), { forBanner: true }) || editingMobileBannerImageUrl) : "";
     if (mobileImageEnabled && !mobileImageUrl) throw new Error("Escolha a imagem para celular ou desmarque essa opção.");
     const payload = { title: form.get("title"), altText: form.get("altText"), imageUrl, mobileImageUrl, linkUrl: form.get("linkUrl"), collectionId: form.get("collectionId"), active: form.get("active") === "on", sortOrder: banners.length * 10 + 10 };
     await api(editingBannerId ? `/api/admin/banners/${encodeURIComponent(editingBannerId)}` : "/api/admin/banners", { method: editingBannerId ? "PUT" : "POST", body: JSON.stringify(payload) });
