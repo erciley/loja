@@ -810,3 +810,46 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 /* The open bag and its backdrop must cover the header cart button. */
 .drawer-backdrop{z-index:999}
 .cart-drawer{z-index:1000}
+
+/* Página de produto: imagem, compra, ficha e recomendações. */
+.product-detail-page{max-width:1144px;margin:28px auto 76px;padding:0 20px}
+.detail-breadcrumb{flex-wrap:wrap;line-height:1.5}
+.detail-breadcrumb>span:last-child{overflow-wrap:anywhere}
+.product-detail-layout{grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:48px}
+.detail-gallery{min-width:0}
+.detail-media{min-height:0;aspect-ratio:1/1;border:1px solid #ffffff25;border-radius:7px;background:linear-gradient(145deg,#9387f6,#ef9cce 62%,#ffe3a4);box-shadow:0 5px 0 #100d2740}
+.detail-media>img,.detail-placeholder{height:100%;min-height:0;aspect-ratio:1/1}
+.detail-media>img{object-fit:contain;background:#f4ead7}
+.detail-placeholder{background:radial-gradient(circle at 50% 35%,#ffffff65,transparent 36%),linear-gradient(145deg,var(--art-a),var(--art-b))}
+.detail-placeholder span{width:42%;height:64%;border-radius:10px;font-size:clamp(48px,7vw,92px)}
+.detail-info{padding:4px 0 0}
+.detail-category{color:#f1a3dd;font-size:10px;letter-spacing:.11em;text-transform:uppercase}
+.detail-info h1{margin:10px 0 16px;font-size:clamp(30px,3vw,39px);line-height:1.15}
+.detail-price{font-size:31px}
+.detail-installments{margin:3px 0 14px;color:#ded9e7;font-size:11px}
+.detail-availability{min-height:16px;margin:0 0 11px;color:#a9d77d;font-size:11px}
+.detail-buy-row{align-items:stretch;margin:13px 0 18px}
+.detail-buy-row label{align-content:center;gap:3px;padding:0 11px;border-radius:5px;background:#f4ead7;color:#30415f}
+.detail-buy-row input{height:46px;border:0;background:transparent}
+.detail-add-button{flex:1;justify-content:center;border-radius:30px;font:700 15px Fraunces,Georgia,serif}
+.detail-promises{display:grid;gap:8px;margin:18px 0 25px;padding:0;list-style:none;color:#f3edde;font-size:11px}
+.detail-promises li{display:flex;align-items:flex-start;gap:9px;line-height:1.45}
+.detail-promises li::before{content:"✦";color:#ef9cdd;font-size:12px}
+.detail-specs,.detail-about{margin-top:24px}
+.detail-specs h2,.detail-about h2,.detail-related h2{margin:0 0 12px;color:#f4ead8;font:italic 700 19px Fraunces,Georgia,serif}
+.detail-specs dl{overflow:hidden;margin:0;border-radius:5px;background:#f4ead7;color:#30415f}
+.detail-spec-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #e3d4b5}
+.detail-spec-row:last-child{border-bottom:0}
+.detail-spec-row dt{color:#617493;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.detail-spec-row dd{margin:0;text-align:right;font:700 12px Fraunces,Georgia,serif}
+.detail-spec-row a{color:#30415f;text-decoration:underline;text-underline-offset:3px}
+.detail-about{margin-top:25px}
+.detail-description{margin:0;color:#e7e2ef;font-size:12px;line-height:1.8;white-space:pre-line}
+.detail-related{margin-top:58px}
+.detail-related h2{font-size:24px}
+.detail-related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+:root[data-sky-theme="day"] .detail-specs h2,:root[data-sky-theme="day"] .detail-about h2,:root[data-sky-theme="day"] .detail-related h2{color:#263c5a}
+:root[data-sky-theme="day"] .detail-promises{color:#e8efff}
+:root[data-sky-theme="day"] .detail-description{color:#e8efff}
+@media(max-width:900px){.product-detail-layout{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:25px}.detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.product-detail-page{margin:14px auto 50px;padding:0 13px}.product-detail-layout{grid-template-columns:1fr;gap:10px}.detail-gallery{position:static}.detail-media{border-radius:6px}.detail-info{padding:8px 2px}.detail-info h1{font-size:30px}.detail-price{font-size:28px}.detail-buy-row label{min-width:78px}.detail-add-button{font-size:13px}.detail-promises{font-size:10px}.detail-specs,.detail-about{margin-top:21px}.detail-related{margin-top:38px}.detail-related-grid{gap:9px}}

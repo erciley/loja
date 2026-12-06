@@ -20,8 +20,8 @@
         window.setInterval(updateSky, 60_000);
       })();
     </script>
-    <link rel="stylesheet" href="styles.css?v=cart-layer-20261206" />
-    <script type="module" src="app.js"></script>
+    <link rel="stylesheet" href="styles.css?v=profile-product-details-20261206" />
+    <script type="module" src="app.js?v=banner-collection-catalog-20261206"></script>
   </head>
   <body>
     <div class="sky-backdrop" aria-hidden="true">
@@ -84,7 +84,7 @@
       <section class="promo-carousel" aria-label="Destaques da loja">
         <div class="promo-track" id="promoTrack" aria-live="polite">
           <article class="promo-slide promo-image-slide is-active" data-fallback-banner>
-            <a class="promo-image-link" href="/colecao/reinado-delta" aria-label="Ver a coleção Reino Delta">
+            <a class="promo-image-link" href="/catalogo?colecao=reinado-delta" aria-label="Ver produtos da coleção Reino Delta no catálogo">
               <img src="/banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta, disponível na Akari Cards." />
             </a>
           </article>
@@ -97,18 +97,20 @@
       <section class="product-detail-page" id="productDetailPage" hidden aria-labelledby="detailName">
         <nav class="detail-breadcrumb" aria-label="Você está aqui"><a href="/">Início</a><span>›</span><a id="detailCollectionLink" href="/">Catálogo</a><span>›</span><span id="detailBreadcrumbName"></span></nav>
         <div class="product-detail-layout">
-          <div class="detail-media" id="detailMedia" aria-label="Imagem do produto"></div>
+          <div class="detail-gallery"><div class="detail-media" id="detailMedia" aria-label="Imagem do produto"></div></div>
           <article class="detail-info">
             <span class="detail-category" id="detailCategory"></span>
             <h1 id="detailName"></h1>
             <div class="detail-price" id="detailPrice"></div>
-            <p class="detail-installments">Em até 3x no cartão. Frete calculado na sacola.</p>
-            <p class="detail-description" id="detailDescription"></p>
-            <p class="detail-availability" id="detailAvailability"></p>
+            <p class="detail-installments">Em até 3x no cartão</p>
+            <p class="detail-availability" id="detailAvailability" role="status"></p>
             <div class="detail-buy-row"><label>Quantidade<input id="detailQuantity" type="number" min="1" value="1" /></label><button class="button button-light detail-add-button" id="detailAdd" type="button">Adicionar à sacola <span aria-hidden="true">＋</span></button></div>
-            <p class="detail-shipping-note">Para consultar o valor e o prazo de entrega, adicione o item à sacola e informe o CEP.</p>
+            <ul class="detail-promises"><li>Produto selecionado pela Akari Cards</li><li>Frete e prazo calculados na sacola</li><li>Dúvidas? Fale com a gente pelo WhatsApp</li></ul>
+            <section class="detail-specs" aria-labelledby="detailSpecsTitle"><h2 id="detailSpecsTitle">Detalhes</h2><dl id="detailSpecs"></dl></section>
+            <section class="detail-about" aria-labelledby="detailAboutTitle"><h2 id="detailAboutTitle">Sobre este produto</h2><p class="detail-description" id="detailDescription"></p></section>
           </article>
         </div>
+        <section class="detail-related" id="detailRelatedSection" hidden aria-labelledby="detailRelatedTitle"><h2 id="detailRelatedTitle">Você também pode gostar</h2><div class="detail-related-grid" id="detailRelatedProducts"></div></section>
       </section>
 
       <section class="benefits" aria-label="Vantagens da loja">

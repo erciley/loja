@@ -52,25 +52,33 @@ const companionOptions = {
 };
 
 function setPageVisibility() {
+  const pathname = location.pathname.replace(/\/$/, "") || "/";
+  const onCatalogPage = pathname === "/catalogo";
+  const onProductPage = /^\/produto\/[a-z0-9-]+$/i.test(pathname);
+  const onCollectionsPage = pathname === "/colecoes";
+  const onCollectionDetailPage = /^\/colecao\/[^/]+$/i.test(pathname);
   const customerRoute = location.hash.startsWith("#minha-conta");
   const confirmationRoute = location.hash.startsWith("#email-confirmado");
   const checkoutRoute = location.hash.startsWith("#checkout");
-  document.body.classList.toggle("catalog-page", catalogPage && !customerRoute && !confirmationRoute);
-  document.body.classList.toggle("collections-route", collectionsPage);
-  document.body.classList.toggle("collection-detail-route", collectionDetailPage);
+  const overlayRoute = customerRoute || confirmationRoute || checkoutRoute;
+  const homeRoute = !onCatalogPage && !onProductPage && !onCollectionsPage && !onCollectionDetailPage;
+  document.body.classList.toggle("catalog-page", onCatalogPage && !overlayRoute);
+  document.body.classList.toggle("collections-route", onCollectionsPage && !overlayRoute);
+  document.body.classList.toggle("collection-detail-route", onCollectionDetailPage && !overlayRoute);
   document.body.classList.toggle("customer-route", customerRoute);
   document.body.classList.toggle("confirmation-route", confirmationRoute);
   document.body.classList.toggle("checkout-route", checkoutRoute);
-  document.querySelector("#headerSearch").hidden = productPage || customerRoute || confirmationRoute || checkoutRoute;
-  document.querySelector("#catalogo").hidden = !catalogPage || customerRoute || confirmationRoute || checkoutRoute;
+  document.querySelector("#headerSearch").hidden = onProductPage || overlayRoute;
+  document.querySelector("#catalogo").hidden = !onCatalogPage || overlayRoute;
+  document.querySelector("#productDetailPage").hidden = !onProductPage || overlayRoute;
   document.querySelector("#customerPage").hidden = !customerRoute;
   document.querySelector("#emailConfirmationPage").hidden = !confirmationRoute;
   document.querySelector("#checkoutPage").hidden = !checkoutRoute;
-  document.querySelector("#collectionsPage").hidden = !collectionsPage;
-  document.querySelector("#collectionDetailPage").hidden = !collectionDetailPage;
-  for (const selector of [".promo-carousel", ".benefits", ".home-showcases"]) {
+  document.querySelector("#collectionsPage").hidden = !onCollectionsPage || overlayRoute;
+  document.querySelector("#collectionDetailPage").hidden = !onCollectionDetailPage || overlayRoute;
+  for (const selector of [".promo-carousel", ".benefits", ".home-showcases", ".collection-banner", ".about-strip"]) {
     const element = document.querySelector(selector);
-    if (element) element.hidden = !homePage || customerRoute || confirmationRoute || checkoutRoute;
+    if (element) element.hidden = !homeRoute || overlayRoute;
   }
 }
 
@@ -327,8 +335,11 @@ function renderProductDetail() {
   currentDetailProduct = products.find(product => product.id === decodeURIComponent(productPath[1])) || null;
   if (!currentDetailProduct) {
     document.querySelector("#detailName").textContent = "Produto não encontrado";
+    document.querySelector("#detailCategory").textContent = "";
     document.querySelector("#detailDescription").textContent = "Confira o catálogo para ver os produtos disponíveis.";
     document.querySelector("#detailMedia").innerHTML = "";
+    document.querySelector("#detailSpecs").innerHTML = "";
+    document.querySelector("#detailRelatedSection").hidden = true;
     document.querySelector("#detailAdd").disabled = true;
     return;
   }
@@ -341,17 +352,35 @@ function renderProductDetail() {
   document.querySelector("#detailCategory").textContent = `${product.categoryLabel || "Produto"}${product.condition ? ` · Condição ${product.condition}` : ""}`;
   document.querySelector("#detailName").textContent = product.name;
   document.querySelector("#detailPrice").textContent = formatPrice(product.price);
-  document.querySelector("#detailDescription").textContent = product.description || "Um item selecionado para completar sua coleção. Confira os detalhes e calcule o frete na sacola.";
+  document.querySelector("#detailDescription").textContent = product.description || "Um item selecionado para completar sua coleção. Adicione à sacola para consultar o frete e o prazo de entrega.";
+  document.title = `${product.name} | Akari Cards`;
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) metaDescription.content = product.description || `${product.name} — ${product.categoryLabel || "produto"} disponível na Akari Cards.`;
   const stock = product.stock;
   document.querySelector("#detailAvailability").textContent = stock === null || stock === undefined ? "Consulte disponibilidade" : stock > 0 ? `${stock} unidade(s) disponível(is)` : "Esgotado";
   const quantity = document.querySelector("#detailQuantity");
   quantity.max = stock === null || stock === undefined ? "30" : String(Math.max(1, stock));
-  quantity.value = stock === 0 ? "1" : "1";
+  quantity.value = "1";
   const detailImage = product.imageUrl ? `<img src="${safeText(product.imageUrl)}" alt="Foto de ${safeText(product.name)}" />` : `<div class="detail-placeholder" style="--art-a:${safeText(product.art?.[0] || "#b4a7f3")};--art-b:${safeText(product.art?.[1] || "#6b5bbb")}"><span>${safeText(product.mark || "✦")}</span></div>`;
   document.querySelector("#detailMedia").innerHTML = detailImage;
+  const languageLabels = { pt: "Português", en: "Inglês", ja: "Japonês", zh: "Chinês" };
+  const rows = [
+    ["Formato", safeText(product.categoryLabel || "Produto")],
+    ["Coleção", collection ? `<a href="/colecao/${encodeURIComponent(collection.slug)}">${safeText(collection.name)} ›</a>` : "Sem coleção vinculada"],
+    ...(languageLabels[product.language] ? [["Idioma", safeText(languageLabels[product.language])]] : []),
+    ...(product.condition ? [["Condição", safeText(product.condition)]] : [])
+  ];
+  document.querySelector("#detailSpecs").innerHTML = rows.map(([label, value]) => `<div class="detail-spec-row"><dt>${label}</dt><dd>${value}</dd></div>`).join("");
   const addButton = document.querySelector("#detailAdd");
   addButton.disabled = Number(stock) === 0;
   addButton.textContent = Number(stock) === 0 ? "Esgotado" : "Adicionar à sacola ＋";
+  const related = products.filter(item => item.id !== product.id && item.active !== false).sort((a, b) => {
+    const score = item => Number(Boolean(collection && item.collectionId === collection.id)) * 2 + Number(item.catalogSection === product.catalogSection);
+    return score(b) - score(a) || Number(b.sortOrder || 0) - Number(a.sortOrder || 0);
+  }).slice(0, 4);
+  const relatedSection = document.querySelector("#detailRelatedSection");
+  relatedSection.hidden = related.length === 0;
+  document.querySelector("#detailRelatedProducts").innerHTML = related.map(productCard).join("");
 }
 async function refreshStoreData() {
   try {
@@ -1094,7 +1123,9 @@ function addManagedBanners(banners) {
     if (banner.mobileImageUrl) slide.classList.add("has-mobile-image");
     const link = document.createElement("a");
     link.className = "promo-image-link";
-    let destination = banner.collectionSlug ? `/colecao/${encodeURIComponent(banner.collectionSlug)}` : String(banner.linkUrl || "/catalogo");
+    const selectedCollection = collections.find(item => item.id === banner.collectionId) || collections.find(item => item.slug === banner.collectionSlug);
+    const collectionSlug = selectedCollection?.slug || banner.collectionSlug || "";
+    let destination = collectionSlug ? `/catalogo?colecao=${encodeURIComponent(collectionSlug)}` : String(banner.linkUrl || "/catalogo");
     if (destination === "#catalogo") destination = "/catalogo";
     link.href = destination.startsWith("#") || (destination.startsWith("/") && !destination.startsWith("//")) || /^https?:\/\//i.test(destination) ? destination : "/catalogo";
     link.setAttribute("aria-label", `Ver destaque: ${banner.title || "Akari Cards"}`);

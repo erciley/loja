@@ -90,6 +90,10 @@ function missingMobileBannerColumn(error) {
   return error?.code === "42703" || error?.code === "PGRST204" || error?.message?.includes("mobile_image_url");
 }
 
+function mobileBannerSchemaMessage() {
+  return "O Supabase ainda não tem a coluna da imagem para celular. No projeto correto, abra SQL Editor → New query e execute supabase/mobile-banner.sql (ALTER TABLE public.store_banners ADD COLUMN IF NOT EXISTS mobile_image_url text NOT NULL DEFAULT '';). Depois atualize o painel e salve novamente. Se não for executar agora, desmarque a opção de imagem mobile.";
+}
+
 function formatCollection(row) {
   return { id: row.id, name: row.name, slug: row.slug, description: row.description || "", code: row.set_code || "", language: row.language || "", releaseYear: Number(row.release_year) || (row.release_date ? Number(String(row.release_date).slice(0, 4)) : null), releaseDate: row.release_date || "", cardCount: row.card_count === null || row.card_count === undefined ? null : Number(row.card_count), imageUrl: row.image_url || "", active: row.is_active !== false, sortOrder: Number(row.sort_order) || 0 };
 }
@@ -415,7 +419,7 @@ app.post("/api/admin/banners", requireAdmin(async (req, res) => {
       result = await admin.from("store_banners").insert(desktopBanner).select("*").single();
     }
     const { data, error } = result;
-    if (error) throw new Error(missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase. Banners apenas para computador podem ser salvos sem essa coluna." : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    if (error) throw new Error(missingMobileBannerColumn(error) ? mobileBannerSchemaMessage() : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
     res.status(201).json({ banner: data });
   } catch (error) { res.status(503).json({ error: formatError(error) }); }
 }));
@@ -438,7 +442,7 @@ app.put("/api/admin/banners/:id", requireAdmin(async (req, res) => {
     result = await admin.from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
   }
   const { data, error } = result;
-  if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase." : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? mobileBannerSchemaMessage() : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
   if (!data) return res.status(404).json({ error: "Banner não encontrado." });
   res.json({ banner: data });
 }));
