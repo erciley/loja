@@ -21,7 +21,7 @@
       })();
     </script>
     <link rel="stylesheet" href="styles.css?v=profile-product-details-20261206" />
-    <script type="module" src="app.js?v=banner-collection-catalog-20261206"></script>
+    <script type="module" src="app.js?v=store-data-loading-20261206"></script>
   </head>
   <body>
     <div class="sky-backdrop" aria-hidden="true">
@@ -35,9 +35,9 @@
       <span class="pixel-cloud cloud-o"></span><span class="pixel-cloud cloud-p"></span>
       <span class="pixel-cloud cloud-q"></span><span class="pixel-cloud cloud-r"></span>
       <span class="pixel-cloud cloud-s"></span><span class="pixel-cloud cloud-t"></span>
-      <img class="pixel-pokemon pokemon-litwick" src="/litwick-pixel.png" alt="" />
-      <img class="pixel-pokemon pokemon-lampent" src="/lampent-pixel.png" alt="" />
-      <img class="pixel-pokemon pokemon-chandelure" src="/chandelure-pixel.png" alt="" />
+      <img class="pixel-pokemon pokemon-litwick" src="/litwick-pixel.png" alt="" loading="lazy" decoding="async" />
+      <img class="pixel-pokemon pokemon-lampent" src="/lampent-pixel.png" alt="" loading="lazy" decoding="async" />
+      <img class="pixel-pokemon pokemon-chandelure" src="/chandelure-pixel.png" alt="" loading="lazy" decoding="async" />
       <span class="pixel-hill hill-a"></span><span class="pixel-hill hill-b"></span>
       <span class="pixel-star star-a">✦</span><span class="pixel-star star-b">✧</span><span class="pixel-star star-c">✦</span>
     </div>
@@ -83,10 +83,8 @@
     <main>
       <section class="promo-carousel" aria-label="Destaques da loja">
         <div class="promo-track" id="promoTrack" aria-live="polite">
-          <article class="promo-slide promo-image-slide is-active" data-fallback-banner>
-            <a class="promo-image-link" href="/catalogo?colecao=reinado-delta" aria-label="Ver produtos da coleção Reino Delta no catálogo">
-              <img src="/banner-reinado-delta.png" alt="Coleção Mega Evolução: Reino Delta, disponível na Akari Cards." />
-            </a>
+          <article class="promo-slide promo-loading-slide is-active" data-banner-loading aria-hidden="true">
+            <span>Carregando destaques da loja…</span>
           </article>
         </div>
         <button class="carousel-arrow arrow-left" id="previousSlide" type="button" aria-label="Banner anterior" hidden>‹</button>
@@ -275,14 +273,14 @@
             <section class="customer-panel" data-customer-panel="overview">
               <div class="customer-welcome" id="customerWelcome" role="status">✦ Bem-vindo à sua coleção.</div>
               <article class="trainer-card">
-                <div class="trainer-art"><span class="trainer-avatar" id="customerInitials">AK</span><img id="customerCompanionHero" src="/litwick-pixel.png" alt="Litwick, seu companheiro" /><span class="trainer-region">AKARI</span></div>
+                <div class="trainer-art"><span class="trainer-avatar" id="customerInitials">AK</span><img id="customerCompanionHero" src="/litwick-pixel.png" alt="Litwick, seu companheiro" loading="lazy" decoding="async" /><span class="trainer-region">AKARI</span></div>
                 <div class="trainer-details"><div class="trainer-name-row"><div><span class="eyebrow">SEU PERFIL DE COLECIONADOR</span><h1 id="customerName">Minha conta</h1></div><span class="account-status-pill" id="customerEmailStatus">Conta ativa</span></div><p id="customerEmailAddress"></p><div class="profile-progress-track" aria-label="Progresso do perfil"><span id="profileProgressFill"></span></div><div class="profile-progress-meta"><span id="profileProgressText">Complete seu perfil</span><button type="button" data-open-customer-view="profile">Editar perfil</button></div></div>
               </article>
               <div class="customer-section-heading"><div><span class="eyebrow">SUA CONTA</span><h2>Continue de onde parou</h2></div></div>
               <div class="customer-overview-grid">
                 <article class="customer-card customer-checklist-card"><div class="customer-card-heading"><span class="eyebrow">PRÓXIMOS PASSOS</span><span class="soft-pill" id="profileStepCount">0 de 3</span></div><h3>Deixe tudo pronto para sua próxima compra</h3><ul class="profile-checklist" id="profileChecklist"></ul><button class="button button-pink" type="button" data-open-customer-view="profile">Completar meu perfil <span aria-hidden="true">→</span></button></article>
                 <article class="customer-card customer-orders-card"><div class="customer-card-heading"><span class="eyebrow">COMPRAS</span><span class="soft-pill" id="orderCount">0 pedidos</span></div><h3>Seus pedidos</h3><div id="recentOrderList" class="recent-order-list"><p>Carregando pedidos…</p></div><button class="customer-outline-button" type="button" data-open-customer-view="orders">Ver meus pedidos →</button></article>
-                <button class="customer-card customer-companion-card" type="button" data-open-customer-view="profile" data-open-profile-tab="companheiro"><span class="companion-icon"><img id="customerCompanionMini" src="/litwick-pixel.png" alt="" /></span><span><span class="eyebrow">COMPANHEIRO</span><strong id="customerCompanionName">Litwick</strong><small>Troque seu parceiro no perfil.</small></span><span aria-hidden="true">→</span></button>
+                <button class="customer-card customer-companion-card" type="button" data-open-customer-view="profile" data-open-profile-tab="companheiro"><span class="companion-icon"><img id="customerCompanionMini" src="/litwick-pixel.png" alt="" loading="lazy" decoding="async" /></span><span><span class="eyebrow">COMPANHEIRO</span><strong id="customerCompanionName">Litwick</strong><small>Troque seu parceiro no perfil.</small></span><span aria-hidden="true">→</span></button>
                 <a class="customer-card customer-shop-card" href="/#inicio"><span class="shop-card-mark" aria-hidden="true">✧</span><span><span class="eyebrow">AKARI CARDS</span><strong>Descubra novas cartas</strong><small>Volte ao catálogo e encontre sua próxima peça.</small></span><span aria-hidden="true">→</span></a>
               </div>
             </section>
@@ -302,7 +300,7 @@
               <form class="customer-card customer-profile-form" id="customerProfileForm">
                 <section class="profile-tab-panel" data-profile-panel="dados" role="tabpanel"><h2>Seus dados</h2><p>Use seu nome como gostaria de vê-lo na sua conta.</p><div class="customer-avatar-editor"><span id="profileAvatarInitials">AK</span><div><strong>Seu avatar</strong><small>Suas iniciais aparecem na carteirinha da Akari.</small></div></div><label>Nome completo<input name="full_name" autocomplete="name" required /></label><label>E-mail da conta<input id="customerProfileEmail" type="email" autocomplete="email" readonly /></label><label>WhatsApp (opcional)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(92) 98765-4321" /></label></section>
                 <section class="profile-tab-panel" data-profile-panel="endereco" role="tabpanel" hidden><h2>Endereço de entrega</h2><p>Salve um endereço para agilizar suas próximas compras.</p><div class="profile-address-grid"><label>CEP<input name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" /></label><label class="address-street">Rua / Avenida<input name="street" autocomplete="address-line1" /></label><label>Número<input name="address_number" autocomplete="address-line2" /></label><label>Cidade<input name="city" autocomplete="address-level2" /></label><label>UF<input name="state" autocomplete="address-level1" maxlength="2" /></label></div></section>
-                <section class="profile-tab-panel" data-profile-panel="companheiro" role="tabpanel" hidden><h2>Escolha seu companheiro</h2><p>Seu companheiro aparece no resumo da conta. Você pode trocar quando quiser.</p><div class="companion-choices" role="group" aria-label="Escolha um companheiro"><button class="companion-choice is-selected" type="button" data-companion="litwick" aria-pressed="true"><img src="/litwick-pixel.png" alt="" /><strong>Litwick</strong><small>Seu primeiro companheiro</small></button><button class="companion-choice" type="button" data-companion="lampent" aria-pressed="false"><img src="/lampent-pixel.png" alt="" /><strong>Lampent</strong><small>Uma nova etapa</small></button><button class="companion-choice" type="button" data-companion="chandelure" aria-pressed="false"><img src="/chandelure-pixel.png" alt="" /><strong>Chandelure</strong><small>Uma coleção em evolução</small></button></div></section>
+                <section class="profile-tab-panel" data-profile-panel="companheiro" role="tabpanel" hidden><h2>Escolha seu companheiro</h2><p>Seu companheiro aparece no resumo da conta. Você pode trocar quando quiser.</p><div class="companion-choices" role="group" aria-label="Escolha um companheiro"><button class="companion-choice is-selected" type="button" data-companion="litwick" aria-pressed="true"><img src="/litwick-pixel.png" alt="" loading="lazy" decoding="async" /><strong>Litwick</strong><small>Seu primeiro companheiro</small></button><button class="companion-choice" type="button" data-companion="lampent" aria-pressed="false"><img src="/lampent-pixel.png" alt="" loading="lazy" decoding="async" /><strong>Lampent</strong><small>Uma nova etapa</small></button><button class="companion-choice" type="button" data-companion="chandelure" aria-pressed="false"><img src="/chandelure-pixel.png" alt="" loading="lazy" decoding="async" /><strong>Chandelure</strong><small>Uma coleção em evolução</small></button></div></section>
                 <div class="customer-profile-actions"><p id="customerProfileMessage" role="status" aria-live="polite"></p><button class="button button-pink" type="submit">Salvar alterações</button></div>
               </form>
             </section>

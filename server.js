@@ -4,7 +4,6 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { products } from "./products.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8787);
@@ -140,13 +139,11 @@ function collectionWriteError(error) {
 async function getStoreProducts() {
   const { data, error } = await getAdmin().from("store_products").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   if (error) {
-    if (missingPanelTable(error)) return products.map(product => ({ ...product, description: "", catalogSection: ["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos", language: "", condition: "", isNew: product.tagType === "new", stock: null, imageUrl: "", collectionId: "", active: true }));
+    if (missingPanelTable(error)) return [];
     throw new Error(`Não consegui carregar os produtos: ${error.message}`);
   }
   return (data || []).map(formatProduct);
 }
-
-const fallbackBanners = [{ id: "reinado-delta", title: "Reino Delta", altText: "Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards.", imageUrl: "/banner-reinado-delta.png", mobileImageUrl: "", linkUrl: "/catalogo" }];
 
 async function getStoreBanners() {
   const admin = getAdmin();
@@ -155,7 +152,7 @@ async function getStoreBanners() {
     ({ data, error } = await admin.from("store_banners").select("id,title,alt_text,image_url,link_url,collection_id").eq("is_active", true).order("sort_order", { ascending: true }));
   }
   if (error) {
-    if (missingPanelTable(error)) return fallbackBanners;
+    if (missingPanelTable(error)) return [];
     throw new Error(`Não consegui carregar os banners: ${error.message}`);
   }
   const collectionIds = [...new Set((data || []).map(row => row.collection_id).filter(Boolean))];
@@ -282,16 +279,19 @@ app.get("/api/config", async (_req, res) => {
 });
 
 app.get("/api/products", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try { res.json({ products: await getStoreProducts() }); }
   catch (error) { res.status(503).json({ error: formatError(error) }); }
 });
 
 app.get("/api/banners", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try { res.json({ banners: await getStoreBanners() }); }
   catch (error) { res.status(503).json({ error: formatError(error) }); }
 });
 
 app.get("/api/collections", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try {
     const { data, error } = await getAdmin().from("store_collections").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
     if (error) {
