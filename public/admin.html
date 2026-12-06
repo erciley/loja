@@ -79,7 +79,7 @@
             <label class="check-label mobile-image-toggle"><input name="mobileImageEnabled" type="checkbox" /> Usar uma imagem diferente no celular</label>
             <div id="mobileBannerFields" hidden><label>Imagem para celular<input name="mobileImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" /><small>Imagem vertical recomendada: 1080 × 1350 px (4:5).</small></label><img id="mobileBannerPreview" class="image-preview banner-preview-mobile" alt="Prévia do banner para celular" hidden /></div>
             <label>Link ao clicar<input name="linkUrl" value="/catalogo" placeholder="/catalogo ou endereço https://..." /></label>
-            <label>Abrir coleção ao clicar<select name="collectionId"><option value="">Sem coleção (usar link acima)</option></select><small>O banner abrirá a página própria da coleção escolhida.</small></label>
+            <label>Coleção para filtrar no catálogo<select name="collectionId"><option value="">Sem coleção (usar link acima)</option></select><small>Se escolher uma coleção, o banner abre o catálogo completo já filtrado por ela. Vincule os produtos à mesma coleção no cadastro.</small></label>
             <label class="check-label"><input name="active" type="checkbox" checked /> Mostrar na página inicial</label>
             <div class="editor-actions"><button id="cancelBannerEdit" class="secondary-button" type="button" hidden>Cancelar edição</button><button class="primary-button" type="submit">Adicionar banner <span>→</span></button></div>
           </form>
@@ -120,6 +120,6 @@
       <div class="editor-actions"><button id="cancelProduct" class="secondary-button" type="button">Cancelar</button><button class="primary-button" type="submit">Salvar produto <span>→</span></button></div>
     </form>
   </dialog>
-  <script type="module" src="/admin.js?v=banner-save-20261206"></script>
+  <script type="module" src="/admin.js?v=banner-collection-status-20261206"></script>
 </body>
 </html>

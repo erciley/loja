@@ -4,7 +4,6 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import { products } from "./products.js";
 
 const app = express();
 const port = Number(process.env.PORT || 8787);
@@ -90,6 +89,10 @@ function missingMobileBannerColumn(error) {
   return error?.code === "42703" || error?.code === "PGRST204" || error?.message?.includes("mobile_image_url");
 }
 
+function mobileBannerSchemaMessage() {
+  return "O Supabase ainda não tem a coluna da imagem para celular. No projeto correto, abra SQL Editor → New query e execute supabase/mobile-banner.sql (ALTER TABLE public.store_banners ADD COLUMN IF NOT EXISTS mobile_image_url text NOT NULL DEFAULT '';). Depois atualize o painel e salve novamente. Se não for executar agora, desmarque a opção de imagem mobile.";
+}
+
 function formatCollection(row) {
   return { id: row.id, name: row.name, slug: row.slug, description: row.description || "", code: row.set_code || "", language: row.language || "", releaseYear: Number(row.release_year) || (row.release_date ? Number(String(row.release_date).slice(0, 4)) : null), releaseDate: row.release_date || "", cardCount: row.card_count === null || row.card_count === undefined ? null : Number(row.card_count), imageUrl: row.image_url || "", active: row.is_active !== false, sortOrder: Number(row.sort_order) || 0 };
 }
@@ -136,13 +139,11 @@ function collectionWriteError(error) {
 async function getStoreProducts() {
   const { data, error } = await getAdmin().from("store_products").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
   if (error) {
-    if (missingPanelTable(error)) return products.map(product => ({ ...product, description: "", catalogSection: ["protecao", "organizacao"].includes(product.category) ? "protecao" : "produtos", language: "", condition: "", isNew: product.tagType === "new", stock: null, imageUrl: "", collectionId: "", active: true }));
+    if (missingPanelTable(error)) return [];
     throw new Error(`Não consegui carregar os produtos: ${error.message}`);
   }
   return (data || []).map(formatProduct);
 }
-
-const fallbackBanners = [{ id: "reinado-delta", title: "Reino Delta", altText: "Coleção Mega Evolução: Reino Delta. Booster Box, Blister Triplo e Combo disponíveis na Akari Cards.", imageUrl: "/banner-reinado-delta.png", mobileImageUrl: "", linkUrl: "/catalogo" }];
 
 async function getStoreBanners() {
   const admin = getAdmin();
@@ -151,17 +152,10 @@ async function getStoreBanners() {
     ({ data, error } = await admin.from("store_banners").select("id,title,alt_text,image_url,link_url,collection_id").eq("is_active", true).order("sort_order", { ascending: true }));
   }
   if (error) {
-    if (missingPanelTable(error)) return fallbackBanners;
+    if (missingPanelTable(error)) return [];
     throw new Error(`Não consegui carregar os banners: ${error.message}`);
   }
-  const collectionIds = [...new Set((data || []).map(row => row.collection_id).filter(Boolean))];
-  let collectionById = new Map();
-  if (collectionIds.length) {
-    const { data: collectionRows, error: collectionError } = await admin.from("store_collections").select("id,slug").in("id", collectionIds);
-    if (collectionError) throw new Error(`Não consegui carregar a coleção dos banners: ${collectionError.message}`);
-    collectionById = new Map((collectionRows || []).map(row => [row.id, row.slug]));
-  }
-  return (data || []).map(row => ({ id: row.id, title: row.title, altText: row.alt_text, imageUrl: row.image_url, mobileImageUrl: row.mobile_image_url || "", linkUrl: row.link_url || "/catalogo", collectionId: row.collection_id || "", collectionSlug: collectionById.get(row.collection_id) || "" }));
+  return (data || []).map(row => ({ id: row.id, title: row.title, altText: row.alt_text, imageUrl: row.image_url, mobileImageUrl: row.mobile_image_url || "", linkUrl: row.link_url || "/catalogo", collectionId: row.collection_id || "" }));
 }
 
 function cleanProductInput(body = {}) {
@@ -278,16 +272,19 @@ app.get("/api/config", async (_req, res) => {
 });
 
 app.get("/api/products", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try { res.json({ products: await getStoreProducts() }); }
   catch (error) { res.status(503).json({ error: formatError(error) }); }
 });
 
 app.get("/api/banners", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try { res.json({ banners: await getStoreBanners() }); }
   catch (error) { res.status(503).json({ error: formatError(error) }); }
 });
 
 app.get("/api/collections", async (_req, res) => {
+  res.set("Cache-Control", "no-store, max-age=0");
   try {
     const { data, error } = await getAdmin().from("store_collections").select("*").eq("is_active", true).order("sort_order", { ascending: true }).order("name", { ascending: true });
     if (error) {
@@ -415,7 +412,7 @@ app.post("/api/admin/banners", requireAdmin(async (req, res) => {
       result = await admin.from("store_banners").insert(desktopBanner).select("*").single();
     }
     const { data, error } = result;
-    if (error) throw new Error(missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase. Banners apenas para computador podem ser salvos sem essa coluna." : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
+    if (error) throw new Error(missingMobileBannerColumn(error) ? mobileBannerSchemaMessage() : missingPanelTable(error) ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : error.message);
     res.status(201).json({ banner: data });
   } catch (error) { res.status(503).json({ error: formatError(error) }); }
 }));
@@ -438,7 +435,7 @@ app.put("/api/admin/banners/:id", requireAdmin(async (req, res) => {
     result = await admin.from("store_banners").update(patch).eq("id", req.params.id).select("*").maybeSingle();
   }
   const { data, error } = result;
-  if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? "Para usar uma imagem diferente no celular, execute supabase/mobile-banner.sql no SQL Editor do Supabase." : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
+  if (error) return res.status(503).json({ error: missingMobileBannerColumn(error) ? mobileBannerSchemaMessage() : error.code === "42P01" || error.code === "PGRST205" ? "Execute primeiro supabase/admin-panel.sql no SQL Editor do Supabase." : formatError(error) });
   if (!data) return res.status(404).json({ error: "Banner não encontrado." });
   res.json({ banner: data });
 }));
