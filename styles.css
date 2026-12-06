@@ -525,7 +525,7 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
   .brand-logo{width:116px;max-height:42px}
   .header-links{grid-column:1/-1;grid-row:2;gap:22px;padding:3px 0}
   .header-links a{font-size:14px}
-  .search-box{grid-column:1/-1;grid-row:3;width:100%;height:38px}
+  .search-box{grid-column:1/-1;grid-row:3;justify-self:center;width:100%;max-width:min(84vw,300px);height:36px}
   .account-actions{grid-column:2;grid-row:1;gap:7px}
   .account-link{font-size:12px}
   .create-account{height:35px;padding:0 10px;font-size:11px}
@@ -807,3 +807,6 @@ html{background:#172344}body{position:relative;background:transparent;color:#f2e
 .footer-social-icon:focus-visible{outline-color:#fff2b8}
 .header-products-trigger{color:#f4eedf}
 :root[data-sky-theme="day"] .header-products-trigger{color:#243b5c}
+/* The open bag and its backdrop must cover the header cart button. */
+.drawer-backdrop{z-index:999}
+.cart-drawer{z-index:1000}
